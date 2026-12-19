@@ -1,0 +1,229 @@
+{
+  "config": {
+    "images": 50,
+    "yolo": "yolo11s.pt",
+    "det_conf": 0.35,
+    "depth": "depth-anything-v2-small",
+    "depth_compare": "dpt-hybrid-midas",
+    "provider": "local",
+    "lang": "en",
+    "detail": "brief",
+    "hardware": "CPU"
+  },
+  "detection": {
+    "at_threshold": {
+      "conf": 0.35,
+      "precision": 0.7861,
+      "recall": 0.5174,
+      "f1": 0.624,
+      "tp": 283,
+      "fp": 77,
+      "fn": 264
+    },
+    "sweep": [
+      {
+        "conf": 0.1,
+        "precision": 0.5291,
+        "recall": 0.6472,
+        "f1": 0.5822,
+        "tp": 354,
+        "fp": 315,
+        "fn": 193
+      },
+      {
+        "conf": 0.2,
+        "precision": 0.6536,
+        "recall": 0.5795,
+        "f1": 0.6143,
+        "tp": 317,
+        "fp": 168,
+        "fn": 230
+      },
+      {
+        "conf": 0.25,
+        "precision": 0.7071,
+        "recall": 0.5649,
+        "f1": 0.628,
+        "tp": 309,
+        "fp": 128,
+        "fn": 238
+      },
+      {
+        "conf": 0.3,
+        "precision": 0.7531,
+        "recall": 0.5466,
+        "f1": 0.6335,
+        "tp": 299,
+        "fp": 98,
+        "fn": 248
+      },
+      {
+        "conf": 0.35,
+        "precision": 0.7861,
+        "recall": 0.5174,
+        "f1": 0.624,
+        "tp": 283,
+        "fp": 77,
+        "fn": 264
+      },
+      {
+        "conf": 0.4,
+        "precision": 0.8065,
+        "recall": 0.5027,
+        "f1": 0.6194,
+        "tp": 275,
+        "fp": 66,
+        "fn": 272
+      },
+      {
+        "conf": 0.5,
+        "precision": 0.8219,
+        "recall": 0.4388,
+        "f1": 0.5721,
+        "tp": 240,
+        "fp": 52,
+        "fn": 307
+      },
+      {
+        "conf": 0.6,
+        "precision": 0.8745,
+        "recall": 0.3821,
+        "f1": 0.5318,
+        "tp": 209,
+        "fp": 30,
+        "fn": 338
+      },
+      {
+        "conf": 0.7,
+        "precision": 0.9231,
+        "recall": 0.3291,
+        "f1": 0.4852,
+        "tp": 180,
+        "fp": 15,
+        "fn": 367
+      }
+    ],
+    "mAP50_approx": 0.551,
+    "recall_objects_over_1pct_area": 0.7539,
+    "AP50_per_class": {
+      "donut": 1.0,
+      "horse": 1.0,
+      "teddy bear": 0.955,
+      "orange": 0.945,
+      "refrigerator": 0.909,
+      "person": 0.768,
+      "chair": 0.752,
+      "car": 0.688,
+      "tv": 0.663,
+      "wine glass": 0.663,
+      "bottle": 0.635,
+      "cup": 0.625,
+      "oven": 0.62,
+      "bowl": 0.615,
+      "keyboard": 0.609,
+      "laptop": 0.597,
+      "dining table": 0.571,
+      "bicycle": 0.551,
+      "vase": 0.531,
+      "mouse": 0.52,
+      "fork": 0.438,
+      "book": 0.296,
+      "backpack": 0.294,
+      "broccoli": 0.239,
+      "handbag": 0.23,
+      "bench": 0.211,
+      "cell phone": 0.135,
+      "traffic light": 0.114
+    },
+    "gt_objects": 547
+  },
+  "position": {
+    "clock_sector_agreement": 0.9682,
+    "matched_objects": 283
+  },
+  "depth": {
+    "spearman_vs_compare": {
+      "mean": 0.8025,
+      "p50": 0.9297,
+      "p95": 1.0,
+      "n": 45
+    },
+    "pairwise_order_agreement_vs_compare": {
+      "mean": 0.8661,
+      "p50": 0.9121,
+      "p95": 1.0,
+      "n": 45
+    },
+    "spearman_nearness_vs_box_bottom": {
+      "mean": 0.6266,
+      "p50": 0.8,
+      "p95": 1.0,
+      "n": 45
+    },
+    "distance_bands": {
+      "very close": 67,
+      "close": 83,
+      "middle distance": 79,
+      "far": 118
+    }
+  },
+  "description": {
+    "chair_i_det": 0.0173,
+    "chair_s_det": 0.06,
+    "coverage": 0.8878,
+    "chair_i_gt": 0.071,
+    "chair_s_gt": 0.18,
+    "metres": 0.0,
+    "words": 32.08,
+    "repaired": 0.06,
+    "tokens": 748.4
+  },
+  "description_errors": 0,
+  "vlm": {
+    "chair_i_gt": 0.108,
+    "chair_s_gt": 0.2,
+    "coverage_gt": 0.4153,
+    "coverage": 0.4732,
+    "metres": 0.0,
+    "words": 17.8
+  },
+  "hazard_image_rate": 0.48,
+  "latency": {
+    "detection_s": {
+      "mean": 0.1475,
+      "p50": 0.1013,
+      "p95": 0.4039,
+      "n": 50
+    },
+    "depth_s": {
+      "mean": 0.6626,
+      "p50": 0.7171,
+      "p95": 1.2287,
+      "n": 50
+    },
+    "fusion_s": {
+      "mean": 0.0007,
+      "p50": 0.0006,
+      "p95": 0.0011,
+      "n": 50
+    },
+    "llm_s": {
+      "mean": 22.5872,
+      "p50": 16.2054,
+      "p95": 72.9539,
+      "n": 50
+    },
+    "vlm_s": {
+      "mean": 21.3172,
+      "p50": 17.3657,
+      "p95": 33.3211,
+      "n": 50
+    },
+    "total_s": {
+      "mean": 23.398,
+      "p50": 17.0501,
+      "p95": 74.14,
+      "n": 50
+    }
+  }
+}

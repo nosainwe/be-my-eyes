@@ -1,0 +1,145 @@
+[
+ {
+  "k": 7,
+  "description": "Caution: a bench is very close, at 12 o'clock. Caution: a person is very close, at 12 o'clock. Two benches, the nearest very close at 12 o'clock. Four people, the nearest very close at 12 o'clock.",
+  "objects": [
+   [
+    "bench",
+    "12 o'clock",
+    "very close",
+    0.799,
+    true
+   ],
+   [
+    "person",
+    "12 o'clock",
+    "very close",
+    0.793,
+    true
+   ],
+   [
+    "bench",
+    "2 o'clock",
+    "close",
+    0.607,
+    false
+   ],
+   [
+    "person",
+    "10 o'clock",
+    "middle distance",
+    0.389,
+    false
+   ],
+   [
+    "person",
+    "10 o'clock",
+    "middle distance",
+    0.368,
+    false
+   ],
+   [
+    "person",
+    "1 o'clock",
+    "far",
+    0.2,
+    false
+   ]
+  ]
+ },
+ {
+  "k": 12,
+  "description": "Two keyboards, the nearest very close at 12 o'clock. A cup is close, at 1 o'clock. Two tvs, the nearest middle distance at 1 o'clock.",
+  "objects": [
+   [
+    "keyboard",
+    "12 o'clock",
+    "very close",
+    0.822,
+    false
+   ],
+   [
+    "cup",
+    "1 o'clock",
+    "close",
+    0.736,
+    false
+   ],
+   [
+    "keyboard",
+    "12 o'clock",
+    "close",
+    0.624,
+    false
+   ],
+   [
+    "tv",
+    "1 o'clock",
+    "middle distance",
+    0.489,
+    false
+   ],
+   [
+    "laptop",
+    "10 o'clock",
+    "middle distance",
+    0.459,
+    false
+   ],
+   [
+    "tv",
+    "12 o'clock",
+    "middle distance",
+    0.454,
+    false
+   ]
+  ]
+ },
+ {
+  "k": 20,
+  "description": "A tv is very close, at 1 o'clock. A dog is middle distance, at 1 o'clock. A cat is middle distance, at 11 o'clock.",
+  "objects": [
+   [
+    "tv",
+    "1 o'clock",
+    "very close",
+    0.96,
+    false
+   ],
+   [
+    "dog",
+    "1 o'clock",
+    "middle distance",
+    0.436,
+    false
+   ],
+   [
+    "cat",
+    "11 o'clock",
+    "middle distance",
+    0.319,
+    false
+   ]
+  ]
+ },
+ {
+  "k": 23,
+  "description": "Caution: a fire hydrant is very close, at 12 o'clock. A bench is middle distance, at 2 o'clock.",
+  "objects": [
+   [
+    "fire hydrant",
+    "12 o'clock",
+    "very close",
+    0.793,
+    true
+   ],
+   [
+    "bench",
+    "2 o'clock",
+    "middle distance",
+    0.293,
+    false
+   ]
+  ]
+ }
+]

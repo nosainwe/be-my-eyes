@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Be My Eyes</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--fg:#f2f4f8;--mut:#a5adbb;--acc:#ffd23f;--warn:#ff5c5c;--ok:#4cd08a;--line:#2a2f3a}
+@media (prefers-color-scheme: light){:root{--bg:#f6f7f9;--card:#fff;--fg:#111;--mut:#555;--acc:#0b57d0;--warn:#c62828;--ok:#1b7f45;--line:#dde1e7}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1150px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:.2rem 0}
+h2{font-size:1.1rem;margin:0 0 .6rem}
+p.sub{color:var(--mut);margin:.2rem 0 1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{font:inherit;font-weight:650;border-radius:12px;border:2px solid var(--acc);background:var(--acc);color:#111;padding:14px 20px;cursor:pointer;min-height:52px}
+button.sec{background:transparent;color:var(--fg);border-color:var(--line)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.5;cursor:wait}
+label{font-size:.92rem;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+label.inline{flex-direction:row;align-items:center;gap:8px;color:var(--fg)}
+select,input[type=text],input[type=number]{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-height:46px}
+#desc{font-size:1.35rem;line-height:1.55;min-height:3rem}
+#hazards{color:var(--warn);font-weight:700;font-size:1.15rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.grid2 img,video{width:100%;border-radius:10px;background:#000;display:block}
+figure{margin:0}figcaption{color:var(--mut);font-size:.85rem;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.85rem;border:1px solid var(--line);margin:2px}
+.badge.ok{border-color:var(--ok);color:var(--ok)}.badge.bad{border-color:var(--warn);color:var(--warn)}
+.bars{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:6px 0}
+.bars div{height:100%}
+.legend span{margin-right:12px;font-size:.85rem;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+details summary{cursor:pointer;color:var(--mut)}
+pre{white-space:pre-wrap;font-size:.8rem;max-height:320px;overflow:auto;background:var(--bg);padding:10px;border-radius:8px}
+.hidden{display:none}
+.sr{position:absolute;left:-9999px}
+#status{color:var(--mut)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Be My Eyes</h1>
+    <p class="sub">Point a camera at a scene and hear what's in it, where (as a clock direction) and how near. YOLO11 finds the objects, a depth model guesses near and far from one photo, and an LLM may only speak about what those two models found.</p>
+    <p class="sub" id="credit">Nosa Peter Inwe · AI and Innovation Workshop, UPEC · Prof. Masoud Navidi</p>
+  </header>
+
+  <section class="card" aria-labelledby="h-in">
+    <h2 id="h-in">1. Picture</h2>
+    <div class="row">
+      <label class="btn" for="file" style="display:inline-flex;align-items:center">Take or choose photo</label>
+      <input id="file" class="sr" type="file" accept="image/*" capture="environment">
+      <button id="camBtn" class="sec" type="button">Live camera</button>
+      <button id="snapBtn" class="hidden" type="button">Describe now <kbd>Space</kbd></button>
+      <label class="inline hidden" id="autoWrap"><input type="checkbox" id="auto"> Auto every <input id="every" type="number" min="2" max="30" value="4" style="width:70px"> s, speak only changes</label>
+      <button id="repeatBtn" class="sec" type="button" disabled>Repeat <kbd>R</kbd></button>
+    </div>
+    <video id="video" class="hidden" playsinline muted style="max-width:520px;margin-top:10px"></video>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-opt">
+    <h2 id="h-opt">Settings</h2>
+    <div class="row">
+      <label>Language model<select id="provider"></select></label>
+      <label>Language<select id="lang"><option value="en">English</option><option value="fr">Français</option></select></label>
+      <label>Detail<select id="detail"><option value="brief">Brief</option><option value="detailed">Detailed</option></select></label>
+      <label>Depth model<select id="depth"></select></label>
+      <label>Voice<select id="tts"></select></label>
+      <label>Speech rate<input id="rate" type="number" min="0.5" max="2" step="0.1" value="1.1" style="width:90px"></label>
+      <label class="inline"><input type="checkbox" id="ocr" checked> Read text (OCR)</label>
+      <label class="inline"><input type="checkbox" id="vlm"> Compare with free-form VLM</label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-out">
+    <h2 id="h-out">2. Description</h2>
+    <p id="hazards" aria-live="assertive"></p>
+    <p id="desc" aria-live="polite">Take or choose a photo to start.</p>
+    <div id="ground"></div>
+    <div id="vlmBox" class="hidden" style="margin-top:12px">
+      <h2>Free-form VLM baseline (sees the pixels, not constrained)</h2>
+      <p id="vlmText"></p><div id="vlmGround"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-ask">
+    <h2 id="h-ask">3. Ask about the scene</h2>
+    <form id="askForm" class="row">
+      <input id="q" type="text" placeholder="e.g. Is there somewhere to sit?" style="flex:1;min-width:220px" aria-label="Question">
+      <button type="button" id="micBtn" class="sec" aria-label="Ask by voice">🎤 Speak</button>
+      <button type="submit" id="askBtn">Ask <kbd>Q</kbd></button>
+    </form>
+    <p id="answer" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-vis">
+    <h2 id="h-vis">What the models saw</h2>
+    <div class="grid2">
+      <figure><img id="imgBoxes" alt="Photo with detection boxes, numbered from nearest to farthest"><figcaption>Detections, numbered nearest first. Red means possible obstacle. The white lines split the view into clock sectors from 10 to 2 o'clock.</figcaption></figure>
+      <figure><img id="imgDepth" alt="Predicted depth map, bright is near"><figcaption>Predicted depth, bright is near. It's relative: there are no metres in it.</figcaption></figure>
+    </div>
+    <table style="margin-top:12px"><thead><tr><th>#</th><th>Object</th><th>Conf.</th><th>Direction</th><th>Distance</th><th>Nearness</th><th>Hidden by</th></tr></thead><tbody id="tbl"></tbody></table>
+    <h2 style="margin-top:14px">Latency per stage</h2>
+    <div class="bars" id="bars" aria-hidden="true"></div>
+    <div class="legend" id="legend"></div>
+    <details style="margin-top:10px"><summary>Scene JSON sent to the LLM</summary><pre id="json"></pre></details>
+  </section>
+  <p class="sub">I built this as a teaching prototype. It misses objects and misjudges distance, so don't ever use it to decide whether a path is safe.</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let last = null, lastSpoken = "", history = [], stream = null, timer = null, busy = false, lastKey = "";
+const COLORS = {detection_s:"#ffd23f", depth_s:"#4c8dff", fusion_s:"#9b59b6", ocr_s:"#2ecc71", llm_s:"#ff7f50", vlm_s:"#e84393"};
+
+async function init(){
+  const c = await (await fetch('/api/config')).json();
+  for (const p of c.providers){ const o=new Option(p.label + (p.ready?'':' (no key set)'), p.id); o.disabled=!p.ready; $('provider').add(o);}
+  $('provider').value = c.default_provider;
+  for (const d of c.depth_backends){ $('depth').add(new Option(d, d)); } $('depth').value = c.default_depth;
+  for (const t of c.tts){ $('tts').add(new Option(t==='browser'?'Browser voice (offline)':t, t)); }
+}
+init();
+
+function status(t){ $('status').textContent = t; }
+
+function beep(){ try{ const a=new AudioContext(), o=a.createOscillator(), g=a.createGain(); o.frequency.value=880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.25,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.35); o.start(); o.stop(a.currentTime+.35);}catch(e){} }
+
+async function speak(text){
+  lastSpoken = text; $('repeatBtn').disabled = false;
+  const engine = $('tts').value, lang = $('lang').value;
+  if (engine === 'browser'){
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang==='fr'?'fr-FR':'en-US'; u.rate = +$('rate').value;
+    const v = speechSynthesis.getVoices().find(v => v.lang.startsWith(lang)); if (v) u.voice = v;
+    speechSynthesis.speak(u); return;
+  }
+  const r = await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,engine,lang})});
+  if (!r.ok){ status('TTS failed, using browser voice'); $('tts').value='browser'; return speak(text);}
+  const a = new Audio(URL.createObjectURL(await r.blob())); a.playbackRate = +$('rate').value; a.play();
+  status(`TTS ${engine}: ${(+r.headers.get('X-TTS-Seconds')).toFixed(2)} s`);
+}
+
+function badge(ok, text){ return `<span class="badge ${ok?'ok':'bad'}">${text}</span>`; }
+function groundHTML(g){
+  if(!g) return '';
+  return badge(!g.hallucinated.length, g.hallucinated.length? 'Invented: '+g.hallucinated.join(', ') : 'No invented objects') +
+         badge(g.coverage>=.6, `Coverage ${(g.coverage*100).toFixed(0)}%`) +
+         badge(!g.invented_distance, g.invented_distance? 'Gave metres!' : 'No invented distances');
+}
+
+async function send(blob, onlyChanges=false){
+  if (busy) return; busy = true; $('snapBtn').disabled = true;
+  status('Looking…');
+  const fd = new FormData();
+  fd.append('image', blob, 'photo.jpg');
+  for (const k of ['provider','lang','detail']) fd.append(k, $(k).value);
+  fd.append('depth_backend', $('depth').value); fd.append('ocr', $('ocr').checked); fd.append('compare_vlm', $('vlm').checked && !onlyChanges);
+  try{
+    const r = await fetch('/api/describe',{method:'POST',body:fd});
+    if(!r.ok) throw new Error(await r.text());
+    const d = await r.json(); last = d; history = [];
+    render(d);
+    const key = d.objects.map(o=>o.label+o.distance_band+o.clock).sort().join('|');
+    if (!onlyChanges || key !== lastKey){
+      if (d.hazards.length) beep();
+      speak(d.description);
+    }
+    lastKey = key;
+    status(`Done in ${d.timings.total_s.toFixed(2)} s` + (d.llm.fallback_reason? `. The LLM didn't answer, so I used the rules mode (${d.llm.fallback_reason})`:''));
+  }catch(e){ status('Error: '+e.message); }
+  busy = false; $('snapBtn').disabled = false;
+}
+
+function render(d){
+  $('desc').textContent = d.description;
+  $('hazards').textContent = d.hazards.length ? '⚠ Possible obstacle: ' + d.hazards.join('; ') : '';
+  $('ground').innerHTML = groundHTML(d.grounding) + (d.repaired? badge(false,'Auto-corrected after guardrail') : '') +
+     `<span class="badge">${d.llm.provider} · ${d.llm.model||''}</span>`;
+  $('imgBoxes').src = 'data:image/jpeg;base64,'+d.image_boxes;
+  $('imgDepth').src = 'data:image/jpeg;base64,'+d.image_depth;
+  $('tbl').innerHTML = d.objects.map(o=>`<tr><td>${o.depth_rank}</td><td>${o.hazard?'⚠ ':''}${o.label}</td><td>${o.confidence.toFixed(2)}</td><td>${o.clock} (${o.side}, ${o.vertical})</td><td>${o.distance_band}${o.metres!=null?' ≈'+o.metres+' m':''}</td><td>${o.nearness.toFixed(2)}</td><td>${o.occluded_by.join(', ')}</td></tr>`).join('') || '<tr><td colspan=7>No objects above the confidence threshold.</td></tr>';
+  const T = d.timings, keys = Object.keys(COLORS).filter(k=>T[k]!=null), tot = keys.reduce((s,k)=>s+T[k],0)||1;
+  $('bars').innerHTML = keys.map(k=>`<div style="width:${T[k]/tot*100}%;background:${COLORS[k]}"></div>`).join('');
+  $('legend').innerHTML = keys.map(k=>`<span><i style="background:${COLORS[k]}"></i>${k.replace('_s','')} ${T[k].toFixed(2)} s</span>`).join('');
+  $('json').textContent = JSON.stringify(d.scene, null, 2);
+  if (d.vlm){ $('vlmBox').classList.remove('hidden'); $('vlmText').textContent = d.vlm.text || d.vlm.error; $('vlmGround').innerHTML = groundHTML(d.vlm.grounding) + (d.vlm.meta? `<span class="badge">${d.vlm.meta.model} · ${d.vlm.meta.latency_s}s</span>`:''); }
+  else $('vlmBox').classList.add('hidden');
+}
+
+$('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) send(f); e.target.value=''; });
+
+$('camBtn').onclick = async () => {
+  if (stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; $('video').classList.add('hidden'); $('snapBtn').classList.add('hidden'); $('autoWrap').classList.add('hidden'); $('camBtn').textContent='Live camera'; clearInterval(timer); return; }
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1280}}});
+  }catch(e){ status('No live camera here: browsers only allow it on https or localhost. Use "Take or choose photo" instead.'); return; }
+  $('video').srcObject = stream; await $('video').play();
+  for (const id of ['video','snapBtn','autoWrap']) $(id).classList.remove('hidden');
+  $('camBtn').textContent = 'Stop camera';
+};
+function grab(){ const v=$('video'), c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); return new Promise(r=>c.toBlob(r,'image/jpeg',.85)); }
+$('snapBtn').onclick = async () => send(await grab());
+$('auto').onchange = () => { clearInterval(timer); if ($('auto').checked) timer = setInterval(async()=>{ if(stream && !busy) send(await grab(), true); }, Math.max(2,+$('every').value)*1000); };
+$('repeatBtn').onclick = () => lastSpoken && speak(lastSpoken);
+
+$('askForm').onsubmit = async e => {
+  e.preventDefault(); const q = $('q').value.trim(); if(!q) return;
+  if(!last){ $('answer').textContent='Take a photo first, then ask.'; return; }
+  $('answer').textContent = 'Thinking…';
+  const r = await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scene:last.scene,question:q,provider:$('provider').value,lang:$('lang').value,history})});
+  const d = await r.json(); $('answer').textContent = d.text; speak(d.text);
+  history.push({role:'user',content:q},{role:'assistant',content:d.text}); $('q').value='';
+};
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+$('micBtn').onclick = () => {
+  if(!SR){ status('Voice input is not supported in this browser (try Chrome or Edge).'); return; }
+  const rec = new SR(); rec.lang = $('lang').value==='fr'?'fr-FR':'en-US';
+  rec.onresult = ev => { $('q').value = ev.results[0][0].transcript; $('askForm').requestSubmit(); };
+  rec.onerror = ev => status('Voice input error: '+ev.error);
+  status('Listening…'); rec.start();
+};
+document.addEventListener('keydown', async e => {
+  if (['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (e.code==='Space' && stream){ e.preventDefault(); send(await grab()); }
+  if (e.key==='r' && lastSpoken) speak(lastSpoken);
+  if (e.key==='q'){ e.preventDefault(); $('q').focus(); }
+});
+</script>
+</body>
+</html>

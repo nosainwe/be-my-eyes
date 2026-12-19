@@ -1,0 +1,181 @@
+{"image": "00001.jpg", "label": "chair", "nearness": 0.197, "band": "far", "gt_m": 2.92}
+{"image": "00001.jpg", "label": "refrigerator", "nearness": 0.728, "band": "close", "gt_m": 1.97}
+{"image": "00001.jpg", "label": "microwave", "nearness": 0.185, "band": "far", "gt_m": 2.84}
+{"image": "00017.jpg", "label": "refrigerator", "nearness": 0.694, "band": "close", "gt_m": 1.23}
+{"image": "00031.jpg", "label": "chair", "nearness": 0.103, "band": "far", "gt_m": 3.26}
+{"image": "00031.jpg", "label": "chair", "nearness": 0.249, "band": "far", "gt_m": 2.57}
+{"image": "00031.jpg", "label": "tv", "nearness": 0.1, "band": "far", "gt_m": 3.04}
+{"image": "00043.jpg", "label": "couch", "nearness": 0.288, "band": "middle distance", "gt_m": 2.5}
+{"image": "00060.jpg", "label": "bed", "nearness": 0.777, "band": "very close", "gt_m": 1.49}
+{"image": "00078.jpg", "label": "bicycle", "nearness": 0.456, "band": "middle distance", "gt_m": 1.61}
+{"image": "00078.jpg", "label": "bottle", "nearness": 0.135, "band": "far", "gt_m": 2.13}
+{"image": "00088.jpg", "label": "clock", "nearness": 0.004, "band": "far", "gt_m": 8.81}
+{"image": "00119.jpg", "label": "chair", "nearness": 0.398, "band": "middle distance", "gt_m": 3.05}
+{"image": "00119.jpg", "label": "chair", "nearness": 0.463, "band": "middle distance", "gt_m": 2.35}
+{"image": "00119.jpg", "label": "chair", "nearness": 0.496, "band": "middle distance", "gt_m": 2.5}
+{"image": "00119.jpg", "label": "dining table", "nearness": 0.782, "band": "very close", "gt_m": 1.52}
+{"image": "00131.jpg", "label": "microwave", "nearness": 0.68, "band": "close", "gt_m": 1.3}
+{"image": "00131.jpg", "label": "oven", "nearness": 0.53, "band": "close", "gt_m": 1.22}
+{"image": "00131.jpg", "label": "refrigerator", "nearness": 0.307, "band": "middle distance", "gt_m": 1.59}
+{"image": "00172.jpg", "label": "couch", "nearness": 0.392, "band": "middle distance", "gt_m": 2.08}
+{"image": "00172.jpg", "label": "chair", "nearness": 0.362, "band": "middle distance", "gt_m": 2.25}
+{"image": "00181.jpg", "label": "book", "nearness": 0.04, "band": "far", "gt_m": 2.69}
+{"image": "00181.jpg", "label": "tv", "nearness": 0.186, "band": "far", "gt_m": 2.27}
+{"image": "00181.jpg", "label": "book", "nearness": 0.051, "band": "far", "gt_m": 2.58}
+{"image": "00187.jpg", "label": "bottle", "nearness": 0.228, "band": "far", "gt_m": 1.65}
+{"image": "00187.jpg", "label": "bottle", "nearness": 0.185, "band": "far", "gt_m": 1.81}
+{"image": "00187.jpg", "label": "bottle", "nearness": 0.276, "band": "middle distance", "gt_m": 1.58}
+{"image": "00187.jpg", "label": "book", "nearness": 0.248, "band": "far", "gt_m": 1.67}
+{"image": "00187.jpg", "label": "chair", "nearness": 0.935, "band": "very close", "gt_m": 1.08}
+{"image": "00187.jpg", "label": "book", "nearness": 0.197, "band": "far", "gt_m": 1.8}
+{"image": "00187.jpg", "label": "book", "nearness": 0.343, "band": "middle distance", "gt_m": 1.59}
+{"image": "00193.jpg", "label": "tv", "nearness": 0.664, "band": "close", "gt_m": 1.71}
+{"image": "00199.jpg", "label": "bowl", "nearness": 0.723, "band": "close", "gt_m": 1.41}
+{"image": "00209.jpg", "label": "couch", "nearness": 0.161, "band": "far", "gt_m": 2.25}
+{"image": "00222.jpg", "label": "person", "nearness": 0.055, "band": "far", "gt_m": 3.76}
+{"image": "00222.jpg", "label": "refrigerator", "nearness": 0.369, "band": "middle distance", "gt_m": 1.81}
+{"image": "00222.jpg", "label": "clock", "nearness": 0.311, "band": "middle distance", "gt_m": 2.34}
+{"image": "00279.jpg", "label": "chair", "nearness": 0.364, "band": "middle distance", "gt_m": 3.4}
+{"image": "00279.jpg", "label": "chair", "nearness": 0.476, "band": "middle distance", "gt_m": 2.44}
+{"image": "00279.jpg", "label": "tv", "nearness": 0.224, "band": "far", "gt_m": 4.88}
+{"image": "00279.jpg", "label": "chair", "nearness": 0.53, "band": "close", "gt_m": 2.8}
+{"image": "00279.jpg", "label": "chair", "nearness": 0.167, "band": "far", "gt_m": 5.79}
+{"image": "00279.jpg", "label": "chair", "nearness": 0.61, "band": "close", "gt_m": 2.52}
+{"image": "00279.jpg", "label": "tv", "nearness": 0.117, "band": "far", "gt_m": 5.33}
+{"image": "00279.jpg", "label": "chair", "nearness": 0.205, "band": "far", "gt_m": 5.68}
+{"image": "00279.jpg", "label": "tv", "nearness": 0.261, "band": "middle distance", "gt_m": 4.31}
+{"image": "00279.jpg", "label": "chair", "nearness": 0.816, "band": "very close", "gt_m": 1.95}
+{"image": "00279.jpg", "label": "tv", "nearness": 0.326, "band": "middle distance", "gt_m": 4.47}
+{"image": "00285.jpg", "label": "chair", "nearness": 0.373, "band": "middle distance", "gt_m": 1.91}
+{"image": "00285.jpg", "label": "chair", "nearness": 0.161, "band": "far", "gt_m": 3.79}
+{"image": "00301.jpg", "label": "tv", "nearness": 0.624, "band": "close", "gt_m": 2.13}
+{"image": "00301.jpg", "label": "keyboard", "nearness": 0.648, "band": "close", "gt_m": 1.63}
+{"image": "00301.jpg", "label": "chair", "nearness": 0.126, "band": "far", "gt_m": 4.81}
+{"image": "00316.jpg", "label": "chair", "nearness": 0.403, "band": "middle distance", "gt_m": 2.45}
+{"image": "00316.jpg", "label": "chair", "nearness": 0.544, "band": "close", "gt_m": 1.85}
+{"image": "00316.jpg", "label": "chair", "nearness": 0.205, "band": "far", "gt_m": 3.17}
+{"image": "00316.jpg", "label": "chair", "nearness": 0.309, "band": "middle distance", "gt_m": 2.5}
+{"image": "00316.jpg", "label": "dining table", "nearness": 0.571, "band": "close", "gt_m": 1.72}
+{"image": "00316.jpg", "label": "chair", "nearness": 0.437, "band": "middle distance", "gt_m": 2.18}
+{"image": "00316.jpg", "label": "book", "nearness": 0.346, "band": "middle distance", "gt_m": 2.41}
+{"image": "00316.jpg", "label": "book", "nearness": 0.341, "band": "middle distance", "gt_m": 2.44}
+{"image": "00329.jpg", "label": "person", "nearness": 0.385, "band": "middle distance", "gt_m": 2.52}
+{"image": "00329.jpg", "label": "chair", "nearness": 0.756, "band": "very close", "gt_m": 1.74}
+{"image": "00329.jpg", "label": "chair", "nearness": 0.091, "band": "far", "gt_m": 4.87}
+{"image": "00329.jpg", "label": "chair", "nearness": 0.503, "band": "close", "gt_m": 2.21}
+{"image": "00329.jpg", "label": "chair", "nearness": 0.1, "band": "far", "gt_m": 4.58}
+{"image": "00329.jpg", "label": "chair", "nearness": 0.399, "band": "middle distance", "gt_m": 2.55}
+{"image": "00329.jpg", "label": "chair", "nearness": 0.452, "band": "middle distance", "gt_m": 2.33}
+{"image": "00329.jpg", "label": "chair", "nearness": 0.38, "band": "middle distance", "gt_m": 2.56}
+{"image": "00329.jpg", "label": "dining table", "nearness": 0.727, "band": "close", "gt_m": 1.72}
+{"image": "00329.jpg", "label": "chair", "nearness": 0.368, "band": "middle distance", "gt_m": 2.52}
+{"image": "00329.jpg", "label": "chair", "nearness": 0.672, "band": "close", "gt_m": 1.81}
+{"image": "00329.jpg", "label": "chair", "nearness": 0.573, "band": "close", "gt_m": 2.05}
+{"image": "00329.jpg", "label": "chair", "nearness": 0.62, "band": "close", "gt_m": 1.91}
+{"image": "00329.jpg", "label": "dining table", "nearness": 0.099, "band": "far", "gt_m": 4.59}
+{"image": "00329.jpg", "label": "dining table", "nearness": 0.266, "band": "middle distance", "gt_m": 3.04}
+{"image": "00335.jpg", "label": "tv", "nearness": 0.119, "band": "far", "gt_m": 6.12}
+{"image": "00335.jpg", "label": "chair", "nearness": 0.308, "band": "middle distance", "gt_m": 3.18}
+{"image": "00335.jpg", "label": "tv", "nearness": 0.179, "band": "far", "gt_m": 3.91}
+{"image": "00335.jpg", "label": "tv", "nearness": 0.142, "band": "far", "gt_m": 5.31}
+{"image": "00335.jpg", "label": "chair", "nearness": 0.152, "band": "far", "gt_m": 4.45}
+{"image": "00335.jpg", "label": "tv", "nearness": 0.172, "band": "far", "gt_m": 4.54}
+{"image": "00335.jpg", "label": "tv", "nearness": 0.134, "band": "far", "gt_m": 5.92}
+{"image": "00335.jpg", "label": "chair", "nearness": 0.261, "band": "middle distance", "gt_m": 3.38}
+{"image": "00335.jpg", "label": "chair", "nearness": 0.113, "band": "far", "gt_m": 5.2}
+{"image": "00335.jpg", "label": "keyboard", "nearness": 0.389, "band": "middle distance", "gt_m": 2.77}
+{"image": "00335.jpg", "label": "keyboard", "nearness": 0.242, "band": "far", "gt_m": 3.71}
+{"image": "00335.jpg", "label": "tv", "nearness": 0.227, "band": "far", "gt_m": 5.11}
+{"image": "00335.jpg", "label": "keyboard", "nearness": 0.143, "band": "far", "gt_m": 4.59}
+{"image": "00335.jpg", "label": "keyboard", "nearness": 0.116, "band": "far", "gt_m": 5.16}
+{"image": "00335.jpg", "label": "chair", "nearness": 0.116, "band": "far", "gt_m": 5.45}
+{"image": "00335.jpg", "label": "keyboard", "nearness": 0.137, "band": "far", "gt_m": 5.04}
+{"image": "00335.jpg", "label": "keyboard", "nearness": 0.167, "band": "far", "gt_m": 4.27}
+{"image": "00358.jpg", "label": "tv", "nearness": 0.045, "band": "far", "gt_m": 4.46}
+{"image": "00358.jpg", "label": "chair", "nearness": 0.209, "band": "far", "gt_m": 2.87}
+{"image": "00358.jpg", "label": "tv", "nearness": 0.27, "band": "middle distance", "gt_m": 3.32}
+{"image": "00364.jpg", "label": "couch", "nearness": 0.827, "band": "very close", "gt_m": 1.32}
+{"image": "00364.jpg", "label": "book", "nearness": 0.759, "band": "very close", "gt_m": 1.35}
+{"image": "00364.jpg", "label": "couch", "nearness": 0.121, "band": "far", "gt_m": 3.33}
+{"image": "00364.jpg", "label": "chair", "nearness": 0.089, "band": "far", "gt_m": 3.71}
+{"image": "00364.jpg", "label": "remote", "nearness": 0.621, "band": "close", "gt_m": 1.45}
+{"image": "00389.jpg", "label": "chair", "nearness": 0.523, "band": "close", "gt_m": 1.51}
+{"image": "00389.jpg", "label": "tv", "nearness": 0.254, "band": "middle distance", "gt_m": 1.89}
+{"image": "00389.jpg", "label": "tv", "nearness": 0.051, "band": "far", "gt_m": 2.45}
+{"image": "00412.jpg", "label": "refrigerator", "nearness": 0.106, "band": "far", "gt_m": 2.87}
+{"image": "00412.jpg", "label": "chair", "nearness": 0.44, "band": "middle distance", "gt_m": 1.81}
+{"image": "00412.jpg", "label": "dining table", "nearness": 0.626, "band": "close", "gt_m": 1.3}
+{"image": "00412.jpg", "label": "toaster", "nearness": 0.0, "band": "far", "gt_m": 4.01}
+{"image": "00412.jpg", "label": "chair", "nearness": 0.428, "band": "middle distance", "gt_m": 1.56}
+{"image": "00412.jpg", "label": "sink", "nearness": 0.097, "band": "far", "gt_m": 2.99}
+{"image": "00412.jpg", "label": "microwave", "nearness": 0.0, "band": "far", "gt_m": 4.01}
+{"image": "00433.jpg", "label": "dining table", "nearness": 0.696, "band": "close", "gt_m": 2.51}
+{"image": "00433.jpg", "label": "couch", "nearness": 0.507, "band": "close", "gt_m": 2.84}
+{"image": "00444.jpg", "label": "chair", "nearness": 0.526, "band": "close", "gt_m": 2.32}
+{"image": "00463.jpg", "label": "couch", "nearness": 0.184, "band": "far", "gt_m": 2.7}
+{"image": "00471.jpg", "label": "person", "nearness": 0.182, "band": "far", "gt_m": 1.94}
+{"image": "00471.jpg", "label": "chair", "nearness": 0.199, "band": "far", "gt_m": 1.96}
+{"image": "00471.jpg", "label": "tv", "nearness": 0.085, "band": "far", "gt_m": 2.64}
+{"image": "00471.jpg", "label": "keyboard", "nearness": 0.287, "band": "middle distance", "gt_m": 1.79}
+{"image": "00477.jpg", "label": "chair", "nearness": 0.264, "band": "middle distance", "gt_m": 1.99}
+{"image": "00477.jpg", "label": "couch", "nearness": 0.184, "band": "far", "gt_m": 2.21}
+{"image": "00477.jpg", "label": "tv", "nearness": 0.022, "band": "far", "gt_m": 2.94}
+{"image": "00520.jpg", "label": "bed", "nearness": 0.543, "band": "close", "gt_m": 1.8}
+{"image": "00526.jpg", "label": "bed", "nearness": 0.47, "band": "middle distance", "gt_m": 2.28}
+{"image": "00557.jpg", "label": "chair", "nearness": 0.363, "band": "middle distance", "gt_m": 1.57}
+{"image": "00557.jpg", "label": "tv", "nearness": 0.328, "band": "middle distance", "gt_m": 1.41}
+{"image": "00557.jpg", "label": "remote", "nearness": 0.118, "band": "far", "gt_m": 1.9}
+{"image": "00563.jpg", "label": "microwave", "nearness": 0.804, "band": "very close", "gt_m": 0.98}
+{"image": "00563.jpg", "label": "refrigerator", "nearness": 0.092, "band": "far", "gt_m": 2.57}
+{"image": "00563.jpg", "label": "oven", "nearness": 0.71, "band": "close", "gt_m": 1.06}
+{"image": "00563.jpg", "label": "bottle", "nearness": 0.437, "band": "middle distance", "gt_m": 1.42}
+{"image": "00563.jpg", "label": "spoon", "nearness": 0.342, "band": "middle distance", "gt_m": 1.41}
+{"image": "00563.jpg", "label": "spoon", "nearness": 0.348, "band": "middle distance", "gt_m": 1.43}
+{"image": "00569.jpg", "label": "microwave", "nearness": 0.286, "band": "middle distance", "gt_m": 2.13}
+{"image": "00569.jpg", "label": "oven", "nearness": 0.113, "band": "far", "gt_m": 2.67}
+{"image": "00569.jpg", "label": "dining table", "nearness": 0.612, "band": "close", "gt_m": 1.33}
+{"image": "00569.jpg", "label": "banana", "nearness": 0.466, "band": "middle distance", "gt_m": 1.68}
+{"image": "00569.jpg", "label": "sink", "nearness": 0.143, "band": "far", "gt_m": 2.5}
+{"image": "00569.jpg", "label": "chair", "nearness": 0.54, "band": "close", "gt_m": 1.3}
+{"image": "00569.jpg", "label": "refrigerator", "nearness": 0.077, "band": "far", "gt_m": 2.85}
+{"image": "00569.jpg", "label": "bowl", "nearness": 0.466, "band": "middle distance", "gt_m": 1.69}
+{"image": "00582.jpg", "label": "couch", "nearness": 0.233, "band": "far", "gt_m": 3.39}
+{"image": "00582.jpg", "label": "tv", "nearness": 0.086, "band": "far", "gt_m": 4.22}
+{"image": "00582.jpg", "label": "backpack", "nearness": 0.246, "band": "far", "gt_m": 3.15}
+{"image": "00582.jpg", "label": "couch", "nearness": 0.698, "band": "close", "gt_m": 1.89}
+{"image": "00582.jpg", "label": "chair", "nearness": 0.7, "band": "close", "gt_m": 1.89}
+{"image": "00603.jpg", "label": "bicycle", "nearness": 0.485, "band": "middle distance", "gt_m": 2.48}
+{"image": "00603.jpg", "label": "tv", "nearness": 0.017, "band": "far", "gt_m": 6.05}
+{"image": "00603.jpg", "label": "tv", "nearness": 0.021, "band": "far", "gt_m": 5.66}
+{"image": "00603.jpg", "label": "bicycle", "nearness": 0.315, "band": "middle distance", "gt_m": 2.69}
+{"image": "00613.jpg", "label": "chair", "nearness": 0.942, "band": "very close", "gt_m": 1.47}
+{"image": "00613.jpg", "label": "tv", "nearness": 0.185, "band": "far", "gt_m": 3.05}
+{"image": "00613.jpg", "label": "chair", "nearness": 0.274, "band": "middle distance", "gt_m": 2.55}
+{"image": "00613.jpg", "label": "laptop", "nearness": 0.078, "band": "far", "gt_m": 3.51}
+{"image": "00613.jpg", "label": "chair", "nearness": 0.914, "band": "very close", "gt_m": 1.61}
+{"image": "00613.jpg", "label": "clock", "nearness": 0.191, "band": "far", "gt_m": 2.93}
+{"image": "00613.jpg", "label": "keyboard", "nearness": 0.139, "band": "far", "gt_m": 3.27}
+{"image": "00613.jpg", "label": "book", "nearness": 0.515, "band": "close", "gt_m": 2.1}
+{"image": "00613.jpg", "label": "mouse", "nearness": 0.681, "band": "close", "gt_m": 1.84}
+{"image": "00633.jpg", "label": "person", "nearness": 0.53, "band": "close", "gt_m": 2.71}
+{"image": "00633.jpg", "label": "teddy bear", "nearness": 0.416, "band": "middle distance", "gt_m": 3.39}
+{"image": "00633.jpg", "label": "tv", "nearness": 0.385, "band": "middle distance", "gt_m": 3.68}
+{"image": "00633.jpg", "label": "laptop", "nearness": 0.456, "band": "middle distance", "gt_m": 3.26}
+{"image": "00633.jpg", "label": "handbag", "nearness": 0.625, "band": "close", "gt_m": 2.57}
+{"image": "00633.jpg", "label": "bottle", "nearness": 0.36, "band": "middle distance", "gt_m": 3.82}
+{"image": "00633.jpg", "label": "backpack", "nearness": 0.466, "band": "middle distance", "gt_m": 2.99}
+{"image": "00644.jpg", "label": "couch", "nearness": 0.463, "band": "middle distance", "gt_m": 1.64}
+{"image": "00658.jpg", "label": "bottle", "nearness": 0.436, "band": "middle distance", "gt_m": 1.03}
+{"image": "00658.jpg", "label": "bottle", "nearness": 0.489, "band": "middle distance", "gt_m": 0.88}
+{"image": "00658.jpg", "label": "bottle", "nearness": 0.422, "band": "middle distance", "gt_m": 0.99}
+{"image": "00671.jpg", "label": "sink", "nearness": 0.568, "band": "close", "gt_m": 1.51}
+{"image": "00671.jpg", "label": "sink", "nearness": 0.216, "band": "far", "gt_m": 2.26}
+{"image": "00671.jpg", "label": "bottle", "nearness": 0.259, "band": "middle distance", "gt_m": 2.13}
+{"image": "00671.jpg", "label": "bottle", "nearness": 0.392, "band": "middle distance", "gt_m": 1.82}
+{"image": "00671.jpg", "label": "cup", "nearness": 0.402, "band": "middle distance", "gt_m": 1.72}
+{"image": "00671.jpg", "label": "bottle", "nearness": 0.443, "band": "middle distance", "gt_m": 1.63}
+{"image": "00679.jpg", "label": "cup", "nearness": 0.264, "band": "middle distance", "gt_m": 1.41}
+{"image": "00679.jpg", "label": "sink", "nearness": 0.484, "band": "middle distance", "gt_m": 1.27}
+{"image": "00679.jpg", "label": "bottle", "nearness": 0.263, "band": "middle distance", "gt_m": 1.47}
+{"image": "00689.jpg", "label": "toilet", "nearness": 0.29, "band": "middle distance", "gt_m": 1.77}
+{"image": "00699.jpg", "label": "bottle", "nearness": 0.214, "band": "far", "gt_m": 1.91}

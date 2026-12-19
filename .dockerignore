@@ -1,0 +1,8 @@
+*.pt
+.env
+.git
+data
+results
+venv
+voices
+!models/hazards.pt

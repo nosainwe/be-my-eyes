@@ -1,0 +1,242 @@
+{
+  "config": {
+    "images": 100,
+    "yolo": "yolo11s.pt",
+    "det_conf": 0.35,
+    "depth": "depth-anything-v2-small",
+    "depth_compare": "dpt-hybrid-midas",
+    "provider": "template",
+    "lang": "en",
+    "detail": "brief",
+    "hardware": "CPU"
+  },
+  "detection": {
+    "at_threshold": {
+      "conf": 0.35,
+      "precision": 0.8026,
+      "recall": 0.5273,
+      "f1": 0.6364,
+      "tp": 561,
+      "fp": 138,
+      "fn": 503
+    },
+    "sweep": [
+      {
+        "conf": 0.1,
+        "precision": 0.5414,
+        "recall": 0.657,
+        "f1": 0.5936,
+        "tp": 699,
+        "fp": 592,
+        "fn": 365
+      },
+      {
+        "conf": 0.2,
+        "precision": 0.6709,
+        "recall": 0.5977,
+        "f1": 0.6322,
+        "tp": 636,
+        "fp": 312,
+        "fn": 428
+      },
+      {
+        "conf": 0.25,
+        "precision": 0.7159,
+        "recall": 0.578,
+        "f1": 0.6396,
+        "tp": 615,
+        "fp": 244,
+        "fn": 449
+      },
+      {
+        "conf": 0.3,
+        "precision": 0.7629,
+        "recall": 0.5564,
+        "f1": 0.6435,
+        "tp": 592,
+        "fp": 184,
+        "fn": 472
+      },
+      {
+        "conf": 0.35,
+        "precision": 0.8026,
+        "recall": 0.5273,
+        "f1": 0.6364,
+        "tp": 561,
+        "fp": 138,
+        "fn": 503
+      },
+      {
+        "conf": 0.4,
+        "precision": 0.8229,
+        "recall": 0.5066,
+        "f1": 0.6271,
+        "tp": 539,
+        "fp": 116,
+        "fn": 525
+      },
+      {
+        "conf": 0.5,
+        "precision": 0.8445,
+        "recall": 0.4389,
+        "f1": 0.5776,
+        "tp": 467,
+        "fp": 86,
+        "fn": 597
+      },
+      {
+        "conf": 0.6,
+        "precision": 0.8884,
+        "recall": 0.3741,
+        "f1": 0.5265,
+        "tp": 398,
+        "fp": 50,
+        "fn": 666
+      },
+      {
+        "conf": 0.7,
+        "precision": 0.9328,
+        "recall": 0.313,
+        "f1": 0.4687,
+        "tp": 333,
+        "fp": 24,
+        "fn": 731
+      }
+    ],
+    "mAP50_approx": 0.5848,
+    "recall_objects_over_1pct_area": 0.7231,
+    "AP50_per_class": {
+      "microwave": 1.0,
+      "donut": 1.0,
+      "horse": 1.0,
+      "hot dog": 1.0,
+      "cat": 1.0,
+      "orange": 0.945,
+      "teddy bear": 0.927,
+      "refrigerator": 0.81,
+      "pizza": 0.802,
+      "oven": 0.779,
+      "suitcase": 0.761,
+      "person": 0.757,
+      "tv": 0.733,
+      "laptop": 0.711,
+      "bowl": 0.705,
+      "car": 0.66,
+      "skateboard": 0.634,
+      "bicycle": 0.625,
+      "cup": 0.608,
+      "dining table": 0.606,
+      "bottle": 0.601,
+      "remote": 0.6,
+      "fork": 0.59,
+      "vase": 0.588,
+      "chair": 0.563,
+      "dog": 0.554,
+      "wine glass": 0.536,
+      "keyboard": 0.536,
+      "umbrella": 0.527,
+      "knife": 0.525,
+      "sandwich": 0.516,
+      "mouse": 0.512,
+      "surfboard": 0.505,
+      "backpack": 0.482,
+      "truck": 0.45,
+      "banana": 0.421,
+      "sink": 0.402,
+      "carrot": 0.402,
+      "potted plant": 0.391,
+      "tennis racket": 0.378,
+      "book": 0.313,
+      "handbag": 0.288,
+      "cell phone": 0.277,
+      "traffic light": 0.228,
+      "bench": 0.202,
+      "broccoli": 0.18,
+      "cake": 0.168,
+      "spoon": 0.059
+    },
+    "gt_objects": 1064
+  },
+  "position": {
+    "clock_sector_agreement": 0.9679,
+    "matched_objects": 561
+  },
+  "depth": {
+    "spearman_vs_compare": {
+      "mean": 0.822,
+      "p50": 0.9513,
+      "p95": 1.0,
+      "n": 94
+    },
+    "pairwise_order_agreement_vs_compare": {
+      "mean": 0.8831,
+      "p50": 0.9378,
+      "p95": 1.0,
+      "n": 94
+    },
+    "spearman_nearness_vs_box_bottom": {
+      "mean": 0.5894,
+      "p50": 0.7675,
+      "p95": 1.0,
+      "n": 94
+    },
+    "distance_bands": {
+      "very close": 142,
+      "close": 171,
+      "middle distance": 154,
+      "far": 217
+    }
+  },
+  "description": {
+    "chair_i_det": 0.0,
+    "chair_s_det": 0.0,
+    "coverage": 0.8383,
+    "chair_i_gt": 0.0558,
+    "chair_s_gt": 0.13,
+    "metres": 0.0,
+    "words": 26.58,
+    "repaired": 0.0,
+    "tokens": null
+  },
+  "description_errors": 0,
+  "vlm": null,
+  "hazard_image_rate": 0.45,
+  "latency": {
+    "detection_s": {
+      "mean": 0.1381,
+      "p50": 0.1338,
+      "p95": 0.1843,
+      "n": 100
+    },
+    "depth_s": {
+      "mean": 0.566,
+      "p50": 0.4198,
+      "p95": 0.8922,
+      "n": 100
+    },
+    "fusion_s": {
+      "mean": 0.0007,
+      "p50": 0.0007,
+      "p95": 0.0013,
+      "n": 100
+    },
+    "ocr_s": {
+      "mean": 0.1609,
+      "p50": 0.1459,
+      "p95": 0.2541,
+      "n": 100
+    },
+    "llm_s": {
+      "mean": 0.0002,
+      "p50": 0.0002,
+      "p95": 0.0004,
+      "n": 100
+    },
+    "total_s": {
+      "mean": 0.8661,
+      "p50": 0.7413,
+      "p95": 1.2487,
+      "n": 100
+    }
+  }
+}

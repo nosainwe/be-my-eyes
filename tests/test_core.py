@@ -1,0 +1,82 @@
+# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC (Prof. Masoud Navidi).
+# Licensed under the GNU Affero General Public License v3.0. See LICENSE.
+
+"""My fast unit tests. They need no model downloads."""
+import numpy as np
+
+from app import grounding
+from app.describe import template_description
+from app.detector import Detection
+from app.fusion import fuse, object_depth, scene_payload
+from eval import metrics as M
+
+
+def test_object_depth_ignores_background():
+    near = np.zeros((100, 100), np.float32)
+    near[30:70, 30:70] = 1.0  # object in the middle, background around
+    assert object_depth(near, (10, 10, 90, 90), 0.5) == 1.0  # the whole-box mean would give about 0.25
+
+
+def test_fuse_positions_order_and_hazard():
+    near = np.zeros((100, 200), np.float32)
+    near[:, 80:120] = 0.9   # something close, straight ahead
+    near[:, 0:30] = 0.1     # far on the left
+    dets = [Detection("person", 0.9, (85, 20, 115, 95), 0), Detection("car", 0.8, (2, 20, 28, 60), 2)]
+    objs = fuse(dets, near)
+    assert [o.label for o in objs] == ["person", "car"]  # near to far
+    p, c = objs
+    assert p.clock == "12 o'clock" and p.hazard and p.distance_band == "very close"
+    assert c.clock == "10 o'clock" and not c.hazard and c.distance_band == "far"
+
+
+def test_grounding_catches_hallucination_and_metres():
+    g = grounding.check("Caution: a person is close at 12 o'clock. A dog sits 2 metres away.", {"person"})
+    assert g["hallucinated"] == ["dog"] and g["invented_distance"]
+    assert "clock" not in g["mentioned"]  # "12 o'clock" is a direction, not a clock
+
+
+def test_template_is_grounded():
+    near = np.full((100, 100), 0.5, np.float32)
+    objs = fuse([Detection("chair", 0.8, (10, 10, 40, 90), 56), Detection("chair", 0.7, (60, 10, 90, 90), 56)], near)
+    text = template_description(scene_payload(objs, (100, 100)))
+    assert "two chairs" in text.lower()
+    assert not grounding.check(text, {"chair"})["hallucinated"]
+
+
+def test_metrics():
+    assert M.iou((0, 0, 2, 2), (1, 1, 3, 3)) == 1 / 7
+    m = M.match([("cat", 0.9, (0, 0, 10, 10)), ("cat", 0.8, (0, 0, 10, 10))], [("cat", (0, 0, 10, 10))])
+    assert sorted(g is not None for _, g, _ in m) == [False, True]  # duplicate box = false positive
+    assert M.average_precision([(0.9, True), (0.8, False)], 1) > 0.99
+    assert M.pairwise_order_agreement([3, 2, 1], [3, 2, 1]) == 1.0
+
+
+def test_groq_fallback_chain(monkeypatch):
+    """When the first model is rate-limited, I expect the next model in my chain to answer."""
+    import httpx
+    from app import describe as D
+
+    calls = []
+
+    def fake_post(base, key, model, messages, max_tokens):
+        calls.append(model)
+        req = httpx.Request("POST", base)
+        if len(calls) == 1:
+            return httpx.Response(429, request=req, json={"error": "rate limit"})
+        return httpx.Response(200, request=req, json={"choices": [{"message": {"content": "<think>x</think>A chair at 12 o'clock."}}]})
+
+    monkeypatch.setenv("GROQ_API_KEY", "test")
+    monkeypatch.setattr(D, "_post", fake_post)
+    text, meta = D.chat([{"role": "user", "content": "hi"}], "groq")
+    assert text == "A chair at 12 o'clock."
+    assert len(calls) == 2 and meta["model"] == calls[1] and meta["skipped_models"]
+
+
+def test_hazard_vocabulary_and_only():
+    """Stairs from my hazard detector are checked like COCO objects, but a COCO ground-truth check ignores them."""
+    from app import grounding as G
+
+    g = G.check("Caution: stairs at 12 o'clock, close. A chair at 2 o'clock.", {"chair"})
+    assert g["hallucinated"] == ["stairs"]
+    g = G.check("Caution: stairs at 12 o'clock, close. A chair at 2 o'clock.", {"chair"}, only={"chair", "person"})
+    assert g["hallucinated"] == []

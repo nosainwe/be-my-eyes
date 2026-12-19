@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this code or its evaluation protocol, please cite it as below."
+title: "Be My Eyes: Grounded Scene Descriptions for Blind and Low-Vision Users from a Single Photo"
+authors:
+  - family-names: Inwe
+    given-names: Nosa Peter
+    affiliation: "Université Paris-Est Créteil (UPEC)"
+year: 2026
+license: AGPL-3.0-only
+repository-code: "https://github.com/nosainwe/be-my-eyes"
+url: "https://nosainwe.github.io/be-my-eyes/"
+notes: "Project for the AI and Innovation Workshop, UPEC, supervised by Prof. Masoud Navidi."

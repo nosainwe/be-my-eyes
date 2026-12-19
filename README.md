@@ -65,8 +65,8 @@ the highest recall): conf 0.40, NMS IoU 0.5. Reported on 100 different photos (9
 **Descriptions (rules mode), final test set:** CHAIR-i against the detections 0.000, against COCO ground truth
 0.045 (every remaining error comes from the detector, none from the language side), 0 % of descriptions give metres.
 
-**Hazard detector (my YOLO11n fine-tune), ROD test split, 400 photos, run once:** precision {{HZ_P}}, recall
-{{HZ_R}}, mAP50 {{HZ_MAP50}}, mAP50-95 {{HZ_MAP5095}}, at conf {{HZ_CONF}} chosen on validation by F2.
+**Hazard detector (my YOLO11n fine-tune), ROD test split, 400 photos, run once:** precision 0.48, recall
+0.63, mAP50 0.56, mAP50-95 0.38, at conf 0.15 chosen on validation by F2.
 
 ## Usage
 

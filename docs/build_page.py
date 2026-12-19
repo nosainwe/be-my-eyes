@@ -30,7 +30,7 @@ def hazard_values() -> dict:
 def main():
     vals = hazard_values()
     ex = json.loads((DOCS / "assets/examples/examples.json").read_text())
-    names = {23: "street", 20: "living room", 12: "desk", 7: "bench"}
+    names = {23: "street", 20: "living room", 12: "desk"}
     examples = [{"name": names.get(e["k"], str(e["k"])), "base": f"assets/examples/ex{e['k']}", "text": e["description"],
                  "objects": e["objects"]} for e in ex if e["k"] in names]
     examples.sort(key=lambda e: list(names.values()).index(e["name"]))

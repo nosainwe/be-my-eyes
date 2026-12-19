@@ -222,3 +222,47 @@ a CPU. On a GPU the perception side would drop under 0.1 s.
    coarse. Segmentation masks would fix that.
 6. **OCR words fooled my own metric.** A sign reading "Toilets" made the guardrail think I'd claimed a toilet. I now
    drop words that come from OCR text. A small reminder that a metric needs checking too.
+
+---
+
+# Hazard detector (my YOLO11n fine-tune)
+
+COCO has no stairs, poles or kerbs, so I fine-tuned YOLO11n (COCO-pretrained) on six mobility hazards from the ROD
+sidewalk dataset (MIT licence): stairs, pole, manhole, guard rail, crosswalk, traffic cone. ROD's own split, sampled
+to fit my CPU: 1,500 training photos, 300 validation, 400 test. Full report: `results/hazards/report.md`.
+
+**Training.** 40 epochs, batch 16, 512 px, AdamW, lr 0.001 with cosine decay, 3 warm-up epochs, standard
+augmentation with mosaic off for the last 10. About 3.5 minutes an epoch on 4 CPU cores. Validation mAP50 rose from
+0.10 to 0.57 and validation loss was still at its lowest in the final epoch, so early stopping (patience 10) never
+fired. Best epoch by validation mAP50-95: 39.
+
+**Threshold, on validation:** the highest F2 (recall counts double), which gives 0.15. For stairs a miss is worse than
+a false alarm, the opposite of my rule for COCO objects.
+
+**Test set, run once:**
+
+| | all 400 photos | without 47 near-duplicates of training photos |
+|---|---|---|
+| precision | 0.480 (CI 0.427 to 0.533) | 0.449 |
+| recall | 0.627 (CI 0.576 to 0.672) | 0.596 |
+| mAP50, my code | 0.548 | 0.529 |
+| mAP50 / mAP50-95, Ultralytics validator | 0.564 / 0.375 | |
+
+| class | test boxes | AP50 | precision | recall |
+|---|---|---|---|---|
+| traffic cone | 57 | 0.931 | 0.887 | 0.965 |
+| stairs | 150 | 0.756 | 0.475 | 0.813 |
+| crosswalk | 96 | 0.662 | 0.829 | 0.656 |
+| pole | 20 | 0.504 | 0.500 | 0.500 |
+| guard rail | 40 | 0.265 | 0.476 | 0.250 |
+| manhole | 133 | 0.172 | 0.241 | 0.383 |
+
+Cones are bright and distinctive, and stairs have a strong repeating edge pattern. Manholes and guard rails are flat,
+low-contrast and easy to confuse with road texture. At 0.15 about half of the hazard calls are false alarms: the price
+of favouring recall, and only a study with blind users could tell me whether that trade is right. CPU time: about
+0.25 s per photo on its own, about 0.1 to 0.3 s inside the app.
+
+**Overfitting, on purpose.** The same model trained on only 100 of the training photos, every augmentation off, 60
+epochs, no early stopping. Training loss fell from 10.4 to 1.1; validation loss went from 11.3 to 11.2, with wild
+swings in between (lowest 11.0 at epoch 50). Best validation mAP50: 0.087, against 0.592 for the real run. That gap is
+what overfitting looks like, and why I use more data, augmentation and early stopping (`results/hazards/overfit_demo.png`).

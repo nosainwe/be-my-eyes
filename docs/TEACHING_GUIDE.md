@@ -456,7 +456,7 @@ objects in the right clock sector, the two depth models agree on order 88 % of t
 |---|---|---|
 | YOLO conf | 0.40 | tuning set, rule: precision ≥ 0.80, then max recall |
 | YOLO NMS IoU | 0.5 | tuning set; 0.4 to 0.7 barely differed |
-| hazard model conf | {{HAZ_CONF}} | hazard validation set, max F2 (recall counts double) |
+| hazard model conf | 0.15 | hazard validation set, max F2 (recall counts double) |
 | max objects | 15 | what a listener can take in |
 | image max side | 1280 px | speed; YOLO works at 640 anyway |
 | depth percentiles | 2 / 98 | a few noisy pixels can't stretch the scale |

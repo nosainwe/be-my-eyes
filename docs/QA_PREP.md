@@ -95,14 +95,19 @@ distracted pedestrians): stairs, pole, manhole, guard rail, crosswalk, traffic c
 |---|---|---|
 | start weights | `yolo11n.pt` (COCO-pretrained) | transfer learning: edges, textures and shapes are already learnt; I only adapt the later layers and the head to 6 new classes |
 | epochs | 40, `patience=10` | the CPU budget (about 3 to 5 minutes an epoch). Early stopping ends it sooner if validation stops improving |
-| image size | 512 | 640 is the default; 512 cuts time by about 35 % on a CPU and the hazards are mostly large |
+| image size | 512 | 640 is the default; 512 has about a third fewer pixels, so each epoch is quicker on a CPU, and the hazards are mostly large in the frame |
 | batch | 16 | fits in 16 GB of RAM; 94 steps per epoch on 1,500 photos |
 | optimiser | AdamW, lr0 0.001, cosine decay to 1 % | small learning rate because I'm fine-tuning, not learning from nothing; a big one would wreck the pretrained features |
 | warm-up | 3 epochs | the new head starts random; warm-up stops its first big gradients from damaging the backbone |
 | augmentation | mosaic, flips, HSV, scale ±50 %, mosaic off for the last 10 epochs | more variety from the same photos; mosaic off at the end so the model finishes on realistic single images |
 | seed | 0, deterministic | so the run can be repeated |
 
-**More epochs isn't automatically better.** {{HAZARD_EPOCH_SENTENCE}}
+**More epochs isn't automatically better.** My own curves (`results/hazards/losses.png`) show what
+more epochs bought. Validation mAP50 went from 0.10 after epoch 1 to 0.57 at epoch 39: fast for the first 15 epochs,
+slowly after 20. Validation loss was still at its lowest in the last epoch, so early stopping never fired. That tells
+me 40 epochs stopped *before* overfitting; 60 or 100 (the Ultralytics default) would probably add a little more. I
+stopped at 40 for one honest reason: each epoch costs about 3.5 minutes on my CPU. More epochs help only while the
+validation score keeps improving. Once it's flat, they cost time and start to risk overfitting.
 
 **"What happens with 1,000 epochs?"** Two things. With early stopping, nothing: training stops once validation
 mAP hasn't improved for 10 epochs, and I keep the best epoch, not the last. Without it, the model starts to
@@ -111,7 +116,26 @@ overfitting.
 
 **"Which loss is higher when it overfits?"** Validation loss. The model gets better at the photos it sees and
 worse at photos it doesn't. I show it on purpose in `results/hazards/overfit_demo.png`: the same model trained on
-only 100 photos with all augmentation off, for 60 epochs. {{OVERFIT_SENTENCE}}
+only 100 photos with all augmentation off, for 60 epochs. Training loss fell from 10.4 to 1.1, nine times lower. Validation loss
+started at 11.3, jumped about wildly for 20 epochs, and finished at 11.2: it never really improved. The best
+validation mAP50 was 0.09, against 0.59 for the real run with 1,500 augmented photos. The model learnt its 100 photos
+by heart and almost nothing that carries over to new ones. A training loss that keeps falling while validation stays
+flat or rises: that's overfitting, and it's what 1,000 epochs without early stopping would drift towards.
+
+**The hazard numbers I report** (test set, 400 photos, run once; `results/hazards/report.md`). Threshold 0.15,
+chosen on validation by F2, because for stairs a miss is worse than a false alarm:
+
+| | all test photos | without the 47 near-duplicates of training photos |
+|---|---|---|
+| precision | 0.480 (95 % CI 0.427 to 0.533) | 0.449 |
+| recall | 0.627 (95 % CI 0.576 to 0.672) | 0.596 |
+| mAP50 (Ultralytics validator: 0.564; mAP50-95 0.375) | 0.548 (my code) | 0.529 |
+
+Per class (AP50): traffic cone 0.93, stairs 0.76, crosswalk 0.66, pole 0.50, guard rail 0.27, manhole 0.17. The
+near-duplicate column matters: ROD merges 26 Roboflow collections that contain augmented copies of the same photo,
+and 47 of my 400 test photos nearly duplicate a training photo. Without them every score drops a little, which is
+the leak showing. Validation mAP50 at the best epoch was 0.573; test mAP50 is 0.564. Close, as it should be when
+the validation set wasn't over-used.
 
 ## 4. "What do the layers learn?"
 
@@ -191,7 +215,7 @@ The full table is in `docs/TEACHING_GUIDE.md` section 10. The ones I tuned on da
 |---|---|---|
 | YOLO confidence | 0.40 | 200 tuning photos, rule: precision ≥ 0.80, then max recall |
 | NMS IoU | 0.5 | same sweep; 0.4 to 0.7 differed by under 0.003 F1 |
-| hazard model confidence | {{HAZ_CONF}} | the hazard validation set |
+| hazard model confidence | 0.15 | the hazard validation set, highest F2 (recall counts double) |
 
 The others are design choices, not fitted numbers, and I say so: distance bands at quartiles (0.25, 0.5, 0.75),
 clock sectors every 20 % of the width, hazard nearness 0.6, occlusion overlap 30 %, LLM temperature 0.2. I didn't

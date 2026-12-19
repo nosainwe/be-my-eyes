@@ -35,8 +35,8 @@ I'm aiming for 18 minutes so I've got 2 in hand. The timings below add up to 18:
   bottom right. Microphone on, desktop audio on (so the app's voice is recorded). 1080p, 30 fps, MP4.
   On Windows, the Xbox Game Bar (Win+Alt+R) works too, but it can't add the webcam on top, so OBS is better.
 * Close notifications (Windows: Focus assist on). Phone on silent.
-* Have two test photos on the desktop: `kitchen.jpg` (busy, objects at several distances) and `stairs.jpg`
-  (for the hazard model). Any photo of my own room works.
+* Have two test photos ready: `kitchen.jpg` (busy, objects at several distances; any photo of my own room works)
+  and `data/hazard_samples/stairs_IMG_20722.jpg` (for the hazard model).
 * Speak slowly. If I lose my place, pause, and cut it later; nobody needs to see a perfect take.
 
 ---
@@ -67,7 +67,12 @@ What you just heard came from four steps. On the left, the boxes from the object
 means near. This table is the fused scene: each object with its clock direction, a distance band and a rank from
 nearest to farthest. And this is the JSON that the language model receives. It never sees the photo itself, only this.
 
-*Point at the timing bar.* Each stage is timed. Depth is the slow one, about {{DEPTH_S}} seconds on this CPU.
+*Point at the timing bar.* Each stage is timed. Depth is the slow one: on my laptop's CPU it takes about half a second of the roughly 0.9 seconds the perception side needs.
+
+*Choose `data/hazard_samples/stairs_IMG_20722.jpg`.*
+
+"Caution: a flight of stairs is close, at 12 o'clock." COCO has no stairs class at all. That sentence comes from a
+second detector I trained myself; I'll come back to how in the metrics.
 
 *Tick "Compare with free-form VLM" only if a key is set; otherwise skip.*
 
@@ -174,9 +179,9 @@ guessing: random boxes with realistic classes and sizes get a precision of 0.002
 
 *Switch to the gallery, scroll to the description metrics.*
 
-On the descriptions: CHAIR measures objects mentioned that aren't really in the photo. Against the detections, the
-guardrail keeps it at {{CHAIR_DET}}. Against the COCO ground truth it's {{CHAIR_GT}}, and every one of those comes
-from the detector, not from the language model. My guardrail stops the language model inventing things. It can't fix
+On the descriptions: CHAIR measures objects mentioned that aren't really in the photo. Against the detections, it's zero:
+the sentence never names something the models didn't find. Against the COCO ground truth it's 0.045, about one
+spoken object in twenty, and every one of those comes from the detector, not from the language model. My guardrail stops the language model inventing things. It can't fix
 a wrong detection.
 
 *Slide 2 again, middle column.*
@@ -191,13 +196,25 @@ My biggest weakness is vocabulary: COCO has no stairs, poles or kerbs. So I fine
 mobility hazards from the ROD sidewalk dataset: stairs, poles, manholes, guard rails, crosswalks and traffic cones.
 1,500 training photos, 300 for validation, 400 for test.
 
-*Point at the loss curves.* {{HAZARD_VIDEO_LINES}}
+*Point at the loss curves.* Both losses fall together, and validation mAP at IoU 0.5 climbs from 0.10 to 0.57.
+Validation loss was still at its lowest in the last epoch, so early stopping never fired: forty epochs stopped
+before overfitting, and more would probably still help a little. I stopped at forty because each epoch takes about
+three and a half minutes on my CPU.
+
+I chose its threshold on the validation set, not the test set, and with a different rule: F2, which counts recall
+twice. For a cup I protect precision; for stairs, missing them is the worse mistake. On the 400 test photos, run
+once: recall 0.63, precision 0.48, mAP50 0.56. Cones and stairs work well, AP50 0.93 and 0.76. Manholes and guard
+rails don't, 0.17 and 0.27: they're flat, low-contrast and easy to confuse with the road. And half of the hazard
+calls are false alarms at this threshold, which is the price of the recall rule, and something only a study with
+blind users could tell me is acceptable.
 
 *Point at the overfitting plot.* To show what overfitting looks like, I trained the same model on only 100 photos
-with augmentation switched off. {{OVERFIT_VIDEO_LINE}} That's why I use early stopping on the validation set and
+with augmentation switched off. Training loss falls from 10.4 to 1.1. Validation loss starts
+at 11.3 and ends at 11.2: it never follows. Validation mAP tops out at 0.09, against 0.59 for the real run. It learnt
+its hundred photos by heart. That's why I use early stopping on the validation set and
 keep the best epoch, not the last.
 
-*Latency, from the report.* The whole perception side takes about {{TOTAL_S}} seconds a photo on this laptop's CPU.
+*Latency, from the report.* The whole perception side takes about 0.9 seconds a photo on my laptop's CPU, measured on the development run.
 A GPU would bring it under a tenth of a second.
 
 ### 16:30 – 17:30 · Where it fails, and what I'd do with more

@@ -1,0 +1,1 @@
+{"name": "stairs (my model)", "base": "assets/examples/hz_stairs", "text": "This looks like a staircase. Caution: a flight of stairs is close, at 12 o'clock.", "objects": [["stairs", "12 o'clock", "close", 0.716, true]]}

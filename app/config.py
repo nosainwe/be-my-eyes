@@ -108,7 +108,9 @@ class Settings:
     # Second detector for mobility hazards COCO doesn't have. I fine-tuned YOLO11n on the ROD sidewalk dataset
     # (eval/train_hazards.sh). If the weights file is missing, the app simply runs without it.
     hazard_weights: str = _env("HAZARD_WEIGHTS", "models/hazards.pt")
-    hazard_det_conf: float = _envf("HAZARD_CONF", 0.25)  # chosen on the hazard VALIDATION set, see results/hazards
+    # 0.15 was chosen on the hazard VALIDATION set by F2 (recall counts double): missing real stairs is worse than
+    # a false "possible stairs". The price, measured on the test set: about half of the hazard calls are false.
+    hazard_det_conf: float = _envf("HAZARD_CONF", 0.15)
     hazard_extra_classes: frozenset = field(default_factory=lambda: frozenset({
         "stairs", "pole", "manhole", "guard rail", "traffic cone",  # "crosswalk" is information, not an obstacle
     }))

@@ -82,6 +82,11 @@ Code map: `app/detector.py`, `app/depth.py`, `app/fusion.py`, `app/describe.py`,
 for 4.5 points. On my test machine YOLO11s took 0.14 s per photo on average. With a GPU I'd pick `m` or `l`
 (`YOLO_WEIGHTS=yolo11m.pt`).
 
+**And YOLO26s?** It's the newer model of the same size (9.5 M parameters, published mAP50-95 48.6 against 47.0). I ran
+both on 4,600 COCO photos I'd never used. YOLO26s finds slightly more (recall 0.528 against 0.513) with the same
+precision and the same time per photo. The gain is real but small, and my other results were measured with YOLO11s.
+The comparison is in `docs/RESULTS.md`; the published figures come from https://docs.ultralytics.com/models/yolo26/.
+
 **Why these thresholds.**
 * `conf = 0.40`. I swept 16 thresholds × 4 NMS values on 200 COCO *tuning* photos and applied a rule I wrote as a
   product requirement: at least 80 % of the kept objects must be real, and within that, the highest recall. For this

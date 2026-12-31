@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC (Prof. Masoud Navidi).
+# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC.
 # Licensed under the GNU Affero General Public License v3.0. See LICENSE.
 
 """My FastAPI server: a small JSON API plus one accessible HTML page."""
@@ -33,7 +33,7 @@ def _providers():
 
 @app.on_event("startup")
 def warmup():
-    # I load the models at startup so the first photo in class isn't slow.
+    # I load the models at startup so the first photo isn't slow.
     if os.environ.get("WARMUP", "1") == "1":
         pipeline.get_detector()
         pipeline.get_depth(SETTINGS.depth_backend)

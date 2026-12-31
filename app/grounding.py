@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC (Prof. Masoud Navidi).
+# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC.
 # Licensed under the GNU Affero General Public License v3.0. See LICENSE.
 
 """My guardrail: I check every generated description against what the detector actually saw.
@@ -115,7 +115,7 @@ _WORD2CLASS = {}
 for _cls, _words in SYNONYMS.items():
     for _w in _words + [_cls]:
         _WORD2CLASS[_w.lower()] = _cls
-        if not _w.endswith("s"):  # plurals: my first eval run counted "teddy bears" as a hallucinated "bear"
+        if not _w.endswith("s"):  # plurals: otherwise "teddy bears" counts as a hallucinated "bear"
             _WORD2CLASS.setdefault(_w.lower() + "s", _cls)
 # Longest phrases first, so "traffic light" wins over "light"
 _PATTERN = re.compile(

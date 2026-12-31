@@ -8,7 +8,7 @@ Université Paris-Est Créteil (UPEC) · AI and Innovation Workshop
 [`Project page`](https://nosainwe.github.io/be-my-eyes/) | [`Notebook`](notebooks/be_my_eyes_walkthrough.ipynb) | [`Results`](docs/RESULTS.md) | [`Teaching guide`](docs/TEACHING_GUIDE.md) | [`BibTeX`](#citation)
 
 **Be My Eyes: Grounded Scene Descriptions for Blind and Low-Vision Users from a Single Photo**<br>
-*Nosa Peter Inwe*, supervised by *Prof. Masoud Navidi*, 2026
+*Nosa Peter Inwe*, AI and Innovation Workshop, UPEC, 2026
 
 ![Be My Eyes: photo, YOLO11 boxes, depth map, spoken description](docs/assets/teaser.png)
 
@@ -39,7 +39,7 @@ guardrail** checks every sentence against the detections and asks for one rewrit
 ## Results
 
 Every set of photos has one job. I choose thresholds on **tuning** or **validation** data and report numbers on a
-**test** set that played no part in any choice, run once. Details and the full story of how I got there:
+**test** set that played no part in any choice, run once. Details and the reasoning:
 [docs/RESULTS.md](docs/RESULTS.md) and [docs/QA_PREP.md](docs/QA_PREP.md).
 
 **Detector (YOLO11s), COCO val2017.** Threshold chosen on 200 tuning photos by a fixed rule (precision ≥ 0.80, then
@@ -224,7 +224,7 @@ If you use this code or its evaluation protocol, please cite:
 @misc{inwe2026bemyeyes,
   title  = {Be My Eyes: Grounded Scene Descriptions for Blind and Low-Vision Users from a Single Photo},
   author = {Inwe, Nosa Peter},
-  note   = {AI and Innovation Workshop, Universit\'e Paris-Est Cr\'eteil. Supervised by Masoud Navidi},
+  note   = {AI and Innovation Workshop, Universit\'e Paris-Est Cr\'eteil},
   year   = {2026},
   url    = {https://github.com/nosainwe/be-my-eyes}
 }

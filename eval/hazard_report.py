@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC (Prof. Masoud Navidi).
+# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC.
 # Licensed under the GNU Affero General Public License v3.0. See LICENSE.
 
 """I analyse my hazard fine-tune: loss curves, the overfitting demo, the threshold choice on validation, and one

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC (Prof. Masoud Navidi).
+# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC.
 # Licensed under the GNU Affero General Public License v3.0. See LICENSE.
 
 """Object detection. I use a pretrained Ultralytics YOLO11 model, which knows the 80 COCO classes."""

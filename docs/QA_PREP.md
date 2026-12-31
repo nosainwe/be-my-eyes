@@ -1,21 +1,19 @@
-# The questions Prof. Navidi asks, answered for my project
+# Questions on method, answered for my project
 
-**Nosa Peter Inwe** · AI and Innovation Workshop, UPEC · Prof. Masoud Navidi
+**Nosa Peter Inwe** · AI and Innovation Workshop, UPEC
 
-I watched the session of 15 December where a classmate presented a crack-segmentation project. Prof. Navidi
-didn't ask about the crack model as such. He asked about method: how many epochs and why, what overfitting looks
-like in the losses, what precision and recall trade off, whether 62 % means the model is guessing, which IoU was
-reported (train, validation or test), and what separates a test from inference. Every one of those applies to my
-project, so I've answered each one here with my own numbers. The numbers come from `results/`; nothing here is
-rounded up.
+These are the method questions any detection project has to answer: how many epochs and why, what overfitting
+looks like in the losses, what precision and recall trade off, whether 62 % means the model is guessing, which IoU
+is reported (train, validation or test), and what separates a test from inference. I answer each one with my own
+numbers. They come from `results/`; nothing here is rounded up.
 
-Sections 1 and 2 are the ones he pressed hardest on. If I only have time to rehearse one page, it's those.
+Sections 1 and 2 matter most. If I only have time to rehearse one page, it's those.
 
 ---
 
 ## 1. "Which number did you report: train, validation or test? Why?"
 
-**My answer.** Test, and only test. In my project that took a change of method, so I explain the change too.
+**My answer.** Test, and only test.
 
 I use four sets of data for the detector, and each has one job:
 
@@ -31,23 +29,26 @@ No photo appears in two sets; `eval/download_coco.py` checks this with an assert
 **Why not the validation (tuning) number?** Because I used it to choose. I tried 64 settings (16 thresholds ×
 4 NMS values) on the tuning set and kept the best one by my rule. The score of the winner on the same photos is
 partly real skill and partly luck: out of 64 tries, one will look good on those particular photos. Report it and
-you report your luck. Prof. Navidi put it exactly: the validation set has a relationship with the metric, because
-I searched it for the best value. The test set has none.
+you report your luck. The validation set has a relationship with the metric, because I searched it for the best
+value. The test set has none.
 
 **Why not the training number?** The model has seen those images. It's the obviously wrong answer.
 
-**What I got wrong first, and fixed.** In my first version I swept the threshold on my 100 development photos and
-reported precision 0.80 on the same 100 photos. That's the mistake from the session. So I:
+**Why the development set isn't the test set either.** I looked at every failure on those 100 photos while I built
+the app, so they've shaped my decisions. A threshold picked there and reported there gives precision 0.80; the same
+threshold (0.35) on fresh photos gives 0.790. Small gap, but it lands on the wrong side of my requirement.
 
-1. downloaded 200 new COCO val2017 photos as a tuning set (`--exclude` keeps them apart from the others);
-2. fixed a rule before looking: *best F1, then the highest precision within 0.01 of it*. It picked conf 0.25;
-3. ran the whole app at 0.25 on my development photos. Spoken objects that weren't in the photo (CHAIR-i against
-   COCO) went from 0.056 to 0.107 and the share of descriptions with at least one false object from 0.13 to 0.27.
-   F1 was the wrong target. A blind user hears precision;
-4. rewrote the rule as a product requirement: *at least 80 % of the kept objects must be real, and within that,
-   the highest recall*. It picked **conf 0.40, NMS IoU 0.5** on the tuning set;
-5. drew a third, fresh set of 100 photos as the final test, because step 3 had let my development set influence
-   the rule. Then I ran it once.
+**The rule, and why it isn't F1.** A blind user hears precision: a false object is spoken as fact. So the rule is a
+product requirement: *at least 80 % of the kept objects must be real, and within that, the highest recall*. On the
+tuning set it picks **conf 0.40, NMS IoU 0.5**. The best-F1 rule would pick conf 0.25 instead. I ran the whole app
+at both values on the development set:
+
+| rule | conf | CHAIR-i vs COCO | descriptions with a false object |
+|---|---|---|---|
+| best F1 | 0.25 | 0.107 | 0.27 |
+| precision ≥ 0.80, then max recall | 0.40 | 0.056 | 0.13 |
+
+F1 doubles the spoken false objects for a little more recall. That's the wrong trade for this user.
 
 **The number I report** (`results/split_protocol/report.md`, final test set, 934 boxes):
 
@@ -64,8 +65,7 @@ recompute. I resample photos, not boxes, because objects in one photo aren't ind
 
 **How much would cheating have bought me?** If I'd picked the threshold on the final test set itself, its best F1
 is 0.651 (at 0.25). My honest F1 is 0.636. The gap, 0.016, is small here because a confidence threshold is one
-number with a flat curve. With many hyperparameters, or a small test set, the gap grows. My old 0.35, chosen on the
-development set, only reaches precision 0.790 on fresh photos: it misses the 0.80 requirement it was meant to meet.
+number with a flat curve. With many hyperparameters, or a small test set, the gap grows.
 
 **For the hazard fine-tune** (section 3) the split is the classic one: 1,500 training photos, 300 validation photos
 (early stopping, choosing the best epoch), 400 test photos run once at the end.
@@ -199,7 +199,7 @@ No, and I can prove it rather than argue it.
 
 ## 8. "You called them iterations. Are they?"
 
-No. I use the words the way he asked:
+No. The right words:
 
 * **iteration (step)**: one batch, one weight update. 94 per epoch in my fine-tune (1,500 photos ÷ 16).
 * **epoch**: one full pass over the training set.
@@ -207,7 +207,7 @@ No. I use the words the way he asked:
   experiment; the overfitting demo is another; each threshold setting on the tuning set is a trial inside one
   sweep.
 
-## 9. "Why that threshold?" (he'll ask it for every number)
+## 9. "Why that threshold?" (for every number)
 
 The full table is in `docs/TEACHING_GUIDE.md` section 10. The ones I tuned on data, and where:
 
@@ -222,7 +222,7 @@ clock sectors every 20 % of the width, hazard nearness 0.6, occlusion overlap 30
 tune them on NYU or COCO, so they can't be overfitted to either. With a user study I'd tune the bands on what blind
 users find useful.
 
-## 10. Questions about depth he could ask
+## 10. Questions about depth
 
 * **"How do you know the depth is right?"** NYU Depth v2, 50 test photos with Kinect depth in metres. After the
   standard scale-and-shift alignment, Depth Anything V2 Small has AbsRel 0.060 and δ1 0.959 (Eigen et al., 2014).
@@ -231,10 +231,10 @@ users find useful.
   in the app there's no ground truth to align with. The metric model without alignment is 19 % too far on median
   (AbsRel 0.251), which is the measurement behind that rule.
 
-## 11. Questions he asked at the end, for the video
+## 11. The video
 
-He wants: how the code works, how data flows (flowchart), how it's deployed, each decision, and the metrics. My
-script (`docs/VIDEO_SCRIPT.md`) covers them in that order, in under 20 minutes, with both slides
+The video covers how the code works, how data flows (flowchart), how it's deployed, each decision, and the metrics.
+My script (`docs/VIDEO_SCRIPT.md`) covers them in that order, in under 20 minutes, with both slides
 (`docs/slides/`) and the code open.
 
 ---

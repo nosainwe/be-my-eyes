@@ -1,18 +1,18 @@
-# My 15-minute class plan
+# My 15-minute live demo plan
 
-**Nosa Peter Inwe** · AI and Innovation Workshop, UPEC · Prof. Masoud Navidi · 18 December 2026
+**Nosa Peter Inwe** · AI and Innovation Workshop, UPEC
 
-Prof. Navidi's brief says *teach it, don't report it*: a live demo, the board and my code. He assesses concept,
-technology, choices, deployment and metrics, so I've made sure each of those gets its own minute or two.
+The idea is to teach the project, not report it: a live demo, the board and my code. Concept, technology,
+choices, deployment and metrics each get their own minute or two.
 
 The day before, I build the image (`docker compose up --build`) so the models are already baked in. In the room I
 start the container, open `localhost:8000`, put my phone on the same Wi-Fi, and keep
 `results/dev100_conf035/gallery.html` open in a second tab. My `.env` holds a Groq key, and Ollama runs in the
 background in case the Wi-Fi dies. Volume up.
 
-| min | what I do | what the class should take away |
+| min | what I do | what the audience should take away |
 |---|---|---|
-| 0-1 | I close my eyes, a classmate hands me my phone, I photograph the room and let it speak. | The goal, felt before it's explained. |
+| 0-1 | I close my eyes, someone hands me my phone, I photograph the room and let it speak. | The goal, felt before it's explained. |
 | 1-3 | I draw the pipeline from the README on the board. Two models that never talk to each other, joined by geometry: boxes laid on a depth map. | How you chain models. |
 | 3-5 | **YOLO.** I show the boxes image: one forward pass, grids, confidence, NMS. Why YOLO11s (the speed table). Why 0.40 (chosen on a tuning set, reported on a separate test set). The catch: 80 COCO classes, so no stairs, doors or kerbs; my fine-tuned hazard model adds stairs, poles and cones. | Detection, and a threshold backed by data. |
 | 5-8 | **Depth.** I show the depth map and list the cues: perspective, size, occlusion, the ground plane. Relative inverse depth has an unknown scale and shift, hence no metres. Why Depth Anything V2 beat MiDaS for me. On the board: `Z = f · B / d` for the stereo alternative. | Relative vs metric depth, the core idea of the brief. |

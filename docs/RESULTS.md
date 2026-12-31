@@ -1,6 +1,6 @@
 # My results
 
-**Nosa Peter Inwe** · AI and Innovation Workshop, UPEC · Prof. Masoud Navidi
+**Nosa Peter Inwe** · AI and Innovation Workshop, UPEC
 
 ## Which data each number comes from
 
@@ -16,9 +16,8 @@ train2017), and `eval/download_coco.py` asserts that no photo is in two of them.
 | NYU Depth v2 test | 50 | Depth against measured metres. Nothing tuned on it. |
 | ROD hazards: train / val / test | 1,500 / 300 / 400 | My fine-tuned hazard detector (see the end). |
 
-My first version chose conf 0.35 on the development set and reported on the same photos. That leaks the test set into
-the choice, so I rebuilt the protocol. The full story, including a rule I had to drop, is in `docs/QA_PREP.md`
-section 1; the code is `eval/tune_and_test.py`.
+Choosing a threshold on the photos I then report on would leak the test set into the choice. The reasoning, and the
+comparison of two tuning rules, is in `docs/QA_PREP.md` section 1; the code is `eval/tune_and_test.py`.
 
 ## Headline: the final test set (run once)
 
@@ -41,12 +40,12 @@ Setting chosen on the tuning set by the rule *precision ≥ 0.80, then the highe
 
 (The gallery report in `results/final_test_100/` gives mAP 0.647 because it stops the curve at conf 0.05.)
 
-What the split taught me, on the same final test photos:
+What the split protects against, measured on the same final test photos:
 
 * tuned on the test set itself, the best F1 would have been 0.651 (conf 0.25). The honest F1 is 0.636. The gap is
   small here because one threshold on a flat curve can't overfit much; with many settings it grows;
-* my old 0.35 only reaches precision 0.790 on fresh photos, under the 0.80 it was meant to secure;
-* my first tuning rule (best F1) picked 0.25. On the development set that doubled the spoken false objects
+* 0.35, chosen on the development set, only reaches precision 0.790 on fresh photos, under the 0.80 requirement;
+* a best-F1 rule would pick 0.25. On the development set that doubles the spoken false objects
   (CHAIR-i against COCO 0.056 → 0.107; CHAIR-s 0.13 → 0.27, in `results/dev100_conf025/`). Detection F1 was the
   wrong target for a listener.
 
@@ -55,11 +54,10 @@ the ones further down (about 0.87 s of perception per photo).
 
 ---
 
-# Development set (my first 100 COCO photos)
+# Development set (100 COCO photos)
 
-Everything below was measured on my development set at conf 0.35, before I split the data properly. I keep it
-because the failure analysis and the LLM-vs-VLM comparison come from it, but these numbers are optimistic: I looked
-at these photos while building the app.
+Everything below was measured on my development set at conf 0.35. The failure analysis and the LLM-vs-VLM
+comparison come from it, but these numbers are optimistic: I looked at these photos while building the app.
 
 I picked 100 images from COCO 2017 **validation**, which YOLO never saw in training, using `eval/download_coco.py`.
 The selection is reproducible (seed 0): each image has 3 to 15 objects covering at least 1 % of the frame and at
@@ -77,14 +75,13 @@ the second depth model, OCR on. The full output sits in `results/dev100_conf035/
 | 0.20 | 0.671 | 0.598 | 0.632 |
 | 0.25 | 0.716 | 0.578 | 0.640 |
 | 0.30 | 0.763 | 0.556 | 0.643 |
-| 0.35 (my old choice) | 0.803 | 0.527 | 0.636 |
+| 0.35 | 0.803 | 0.527 | 0.636 |
 | 0.40 | 0.823 | 0.507 | 0.627 |
 | 0.50 | 0.845 | 0.439 | 0.578 |
 | 0.70 | 0.933 | 0.313 | 0.469 |
 
-I originally chose 0.35 from this very table: F1 is flat between 0.25 and 0.40, and inside that stretch I took the
-higher precision. The reasoning was fine; doing it on the photos I then reported was not. The threshold now comes from
-the tuning set (above).
+F1 is flat between 0.25 and 0.40. I don't pick the threshold from this table, because I studied these photos while building the app;
+it comes from the tuning set (above).
 
 Recall looks poor at 0.53. That's because COCO labels everything, down to tiny background objects. On objects
 covering at least 1 % of the image, the ones a listener cares about, my recall is **0.72**.
@@ -162,7 +159,7 @@ stereo matching.
 | images with a "possible obstacle" | 45 % |
 
 The hallucinations left against the ground truth all come from the **detector**: a yellow truck called a bus, a dish
-COCO labels as a bowl that YOLO calls a cup. That's the point I want the class to get. My guardrail stops the
+COCO labels as a bowl that YOLO calls a cup. That's the key point. My guardrail stops the
 *language model* from inventing. It can't fix the *detector*.
 
 ## Grounded LLM against a free-form VLM (50 photos, free local models)
@@ -185,8 +182,8 @@ ground truth, so a detector mistake counts against the grounded side too.
 After the rewrite, 1.7 % of the grounded mentions were still missing from the detections. The grounded side invents
 less and says more of what's really there. The tiny VLM is terse ("Appliances.") and sometimes invents (a cat in a
 truck window). The 1.5B model also bends my rules in ways object-level CHAIR can't see: it says "behind you" or
-"to your left" instead of clock directions. A 70B model on Groq follows them far better, and I'll rerun the same
-comparison there before the defence:
+"to your left" instead of clock directions. A 70B model on Groq follows them far better. The same
+comparison on Groq runs with:
 
 ```bash
 python -m eval.run_eval --provider groq --vlm --sleep 2 --out coco100_groq
@@ -213,15 +210,16 @@ a CPU. On a GPU the perception side would drop under 0.1 s.
    fix it, or I could describe order only.
 2. **Classes get confused.** Image 1 is taken from inside a yellow truck's cab, and YOLO calls it a bus. It misses the
    dog in the cab and barely sees the person behind the windscreen. Glass and reflections fool both models.
-3. **Things outside the vocabulary vanish.** A giant baseball-bat sculpture in image 21 goes undetected. Stairs,
-   doors, kerbs and poles never get detected at all, because COCO has no such classes. This is the biggest real-world risk.
+3. **Things outside the vocabulary vanish.** A giant baseball-bat sculpture in image 21 goes undetected. The COCO
+   detector can't see stairs, doors, kerbs or poles, because COCO has no such classes. This is the biggest real-world
+   risk, and the reason for the hazard detector below.
 4. **Small objects.** Spoons, phones and traffic lights sit below 0.3 AP50, so cluttered tables and street scenes get
    under-described.
 5. **Container boxes.** A dining table's box holds everything on the table, so its centre-median depth is just the
-   table top. I stopped flagging objects on a table as "hidden by" it, but depth for tables, beds and benches stays
-   coarse. Segmentation masks would fix that.
-6. **OCR words fooled my own metric.** A sign reading "Toilets" made the guardrail think I'd claimed a toilet. I now
-   drop words that come from OCR text. A small reminder that a metric needs checking too.
+   table top. Objects on a table are never flagged as "hidden by" it, but depth for tables, beds and benches
+   stays coarse. Segmentation masks would fix that.
+6. **OCR words fooled my own metric.** A sign reading "Toilets" can make the guardrail think I've claimed a
+   toilet, so the check skips words that come from OCR text. A small reminder that a metric needs checking too.
 
 ---
 

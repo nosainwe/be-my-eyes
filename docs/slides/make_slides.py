@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC (Prof. Masoud Navidi).
+# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC.
 # Licensed under the GNU Affero General Public License v3.0. See LICENSE.
 
 import matplotlib
@@ -25,7 +25,7 @@ def arrow(ax,a,b,label=None,rad=0.0,color=INK,ls="-",lx=0,ly=0.012):
 def header(ax,title,sub):
     ax.text(0.03,0.95,title,fontsize=28,weight="bold",color=INK,va="top")
     ax.text(0.03,0.885,sub,fontsize=14,color=MUTED,va="top")
-    ax.text(0.97,0.025,"Nosa Peter Inwe · AI and Innovation Workshop, UPEC · Prof. Masoud Navidi",ha="right",fontsize=11,color=MUTED)
+    ax.text(0.97,0.025,"Nosa Peter Inwe · AI and Innovation Workshop, UPEC",ha="right",fontsize=11,color=MUTED)
 
 def runtime():
     fig=plt.figure(figsize=(19.2,10.8),dpi=100); ax=fig.add_axes([0,0,1,1]); ax.set_xlim(0,1); ax.set_ylim(0,1); ax.axis("off")
@@ -61,7 +61,7 @@ def runtime():
 def evaluation():
     fig=plt.figure(figsize=(19.2,10.8),dpi=100); ax=fig.add_axes([0,0,1,1]); ax.set_xlim(0,1); ax.set_ylim(0,1); ax.axis("off")
     header(ax,"How I measured it: every dataset has one job","Choices are made on tuning or validation data. The number I report comes from a test set that played no part in any choice.")
-    cols=[("DETECTOR (YOLO11s, COCO)",0.03),("DEPTH (Depth Anything V2)",0.355),("NEW: HAZARD FINE-TUNE (YOLO11n)",0.68)]
+    cols=[("DETECTOR (YOLO11s, COCO)",0.03),("DEPTH (Depth Anything V2)",0.355),("HAZARD FINE-TUNE (YOLO11n)",0.68)]
     for t,x in cols: ax.text(x+0.145,0.80,t,ha="center",fontsize=15,weight="bold",color=INK)
     rows=[
      [("Training","COCO train2017, done by Ultralytics.\nI never touch it.","data"),
@@ -75,7 +75,7 @@ def evaluation():
      [("Train · 1,500 photos","ROD sidewalk dataset, 6 classes COCO lacks:\nstairs, pole, manhole, guard rail, crosswalk, cone","data"),
       ("Validation · 300 photos","early stopping (patience 10),\nbest epoch kept; loss watched for overfitting","model"),
       ("Leakage check","near-duplicate photos between\ntrain and test, reported separately","dep"),
-      ("Test · 400 photos","looked at once, after training.\nmAP50 per class","out")]]
+      ("Test · 400 photos","looked at once. P 0.48, R 0.63,\nmAP50 0.55 (cone 0.93, manhole 0.17)","out")]]
     ys=[0.63,0.47,0.31,0.15]
     for (t,x),col in zip(cols,rows):
         for (tt,ss,k),y in zip(col,ys):

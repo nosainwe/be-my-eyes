@@ -1,11 +1,11 @@
-# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC (Prof. Masoud Navidi).
+# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC.
 # Licensed under the GNU Affero General Public License v3.0. See LICENSE.
 
 """Scene type with CLIP, zero-shot: "this looks like a kitchen".
 
 YOLO tells me WHAT objects are there, but a blind user often wants to know WHERE they are first. CLIP
 (Radford et al., 2021) was trained on 400 million image-caption pairs to put an image and its caption close
-together in one embedding space. That's the same model I used for image search in session 2. Here I turn it
+together in one embedding space. Here I turn it
 into a classifier without any training: I embed "a photo of a kitchen", "a photo of a street" and so on, embed
 the photo, and pick the caption with the highest cosine similarity (softmax over the scores).
 

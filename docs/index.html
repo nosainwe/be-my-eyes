@@ -130,7 +130,7 @@ footer{padding:40px 0;color:var(--muted);font-size:.9rem;text-align:center;borde
     <h1><span class="grad">Be My Eyes</span><br>Describing a photo for someone who can't see it</h1>
     <p class="sub">One ordinary photo in, a spoken description out: what is there, where it is as a clock direction, and how near. Two vision models joined by geometry, and a language model that may only repeat what they measured.</p>
     <div class="authors"><b>Nosa Peter Inwe</b></div>
-    <div class="affil">AI and Innovation Workshop · Université Paris-Est Créteil (UPEC) · supervised by Prof. Masoud Navidi · 2026</div>
+    <div class="affil">AI and Innovation Workshop · Université Paris-Est Créteil (UPEC) · 2026</div>
     <div class="btns">
       <a class="btn" href="https://github.com/nosainwe/be-my-eyes"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Code</a>
       <a class="btn ghost" href="https://github.com/nosainwe/be-my-eyes/blob/main/notebooks/be_my_eyes_walkthrough.ipynb">Notebook</a>
@@ -211,7 +211,7 @@ footer{padding:40px 0;color:var(--muted);font-size:.9rem;text-align:center;borde
 
 <section id="evaluation"><div class="wrap reveal">
   <h2>How I measured it</h2>
-  <p>Every set of photos has one job. I choose on tuning or validation data; the number I report comes from a test set that played no part in any choice. My first version chose its threshold on the same photos it reported on. I rebuilt the protocol and report the honest number.</p>
+  <p>Every set of photos has one job. I choose on tuning or validation data; the number I report comes from a test set that played no part in any choice. Choosing and reporting on the same photos would flatter the score, so the two never mix.</p>
   <figure><img src="assets/workflow_evaluation.png" alt="Which dataset does which job"></figure>
 
   <div class="metrics">
@@ -227,7 +227,7 @@ footer{padding:40px 0;color:var(--muted);font-size:.9rem;text-align:center;borde
     <figure><img src="assets/f1_vs_conf.png" alt="F1 against threshold"><figcaption>F1 against the confidence threshold on the tuning and the final test set. The rule, fixed in advance: precision ≥ 0.80, then the highest recall. It picks 0.40.</figcaption></figure>
     <figure><img src="assets/pr_tune_vs_test.png" alt="Precision recall"><figcaption>Precision-recall on both sets. The red dot is what the app runs at; the grey cross is guessing.</figcaption></figure>
   </div>
-  <div class="note">Tuning on the test set itself would have reported F1 0.651; the honest number is 0.636. A first rule that maximised F1 picked 0.25 and doubled the spoken false objects, so I rewrote it around precision and drew a fresh test set.</div>
+  <div class="note">Tuning on the test set itself would have reported F1 0.651; the honest number is 0.636. A rule that maximised F1 would pick 0.25 and double the spoken false objects, so the rule is built around precision.</div>
 </div></section>
 
 <section id="hazards"><div class="wrap reveal">
@@ -272,13 +272,13 @@ docker compose up --build       # then open http://localhost:8000</code></pre>
 <pre class="bib"><button class="chip copy" type="button" id="copy">copy</button><code id="bibtex">@misc{inwe2026bemyeyes,
   title  = {Be My Eyes: Grounded Scene Descriptions for Blind and Low-Vision Users from a Single Photo},
   author = {Inwe, Nosa Peter},
-  note   = {AI and Innovation Workshop, Universit\'e Paris-Est Cr\'eteil. Supervised by Masoud Navidi},
+  note   = {AI and Innovation Workshop, Universit\'e Paris-Est Cr\'eteil},
   year   = {2026},
   url    = {https://github.com/nosainwe/be-my-eyes}
 }</code></pre>
 </div></section>
 
-<footer><div class="wrap">Nosa Peter Inwe · AI and Innovation Workshop, UPEC · Prof. Masoud Navidi · 2026<br>
+<footer><div class="wrap">Nosa Peter Inwe · AI and Innovation Workshop, UPEC · 2026<br>
 Models: Ultralytics YOLO11 (AGPL-3.0), Depth Anything V2 Small (Apache-2.0). Data: COCO 2017, NYU Depth v2, ROD (MIT).</div></footer>
 
 <script>

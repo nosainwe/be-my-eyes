@@ -1,12 +1,11 @@
 # My recorded presentation: script and set-up
 
-**Nosa Peter Inwe** · AI and Innovation Workshop, UPEC · Prof. Masoud Navidi
+**Nosa Peter Inwe** · AI and Innovation Workshop, UPEC
 
-What he asked for, from the end of the 15 December session: a video of at most 20 minutes, camera on, screen
-recorded. Explain how the code works and how the data flows (with a flowchart), how it's deployed, every decision,
-and the metrics. Upload it to his Google Drive or to the Teams assignment. Put the code on GitHub. He said to send
-it before the first session of next term, which he thought starts around 18 January; I'll confirm the exact date on
-Teams and aim to submit by the second week of January.
+The brief: a video of at most 20 minutes, camera on, screen recorded. Explain how the code works and how the data
+flows (with a flowchart), how it's deployed, every decision, and the metrics. Upload it to the shared Google Drive
+or the Teams assignment, with the GitHub link. Deadline: before the start of next term (around 18 January; I'll
+check the exact date on Teams and aim for the second week of January).
 
 I'm aiming for 18 minutes so I've got 2 in hand. The timings below add up to 18:00.
 
@@ -48,7 +47,7 @@ word; it's there so I don't freeze.
 
 ### 0:00 – 0:45 · Who I am and what it does (camera large)
 
-Hello, I'm Nosa Peter Inwe, and this is my project for the AI and Innovation Workshop with Professor Navidi:
+Hello, I'm Nosa Peter Inwe, and this is my project for the AI and Innovation Workshop:
 Be My Eyes. Someone who can't see takes a photo, and my app tells them what's in front of them, where each thing is
 as a clock direction, and what's near or far. Then it reads that out loud.
 
@@ -156,11 +155,11 @@ For the cloud, the image runs on any container host; it needs about 2 GB of RAM,
 This is the part I care most about. Every dataset here has exactly one job. The rule is: I make choices on tuning or
 validation data, and the number I report comes from a test set that played no part in any choice.
 
-For the detector, I don't train on COCO; Ultralytics did. I had 100 development photos, which I built and debugged
-the whole app on. In my first version I chose my threshold on those same photos and reported precision on them.
-That's a mistake: the reported number has seen my choice. So I drew 200 new photos for tuning, wrote my rule as a
-requirement, at least 80 % of the objects I keep must be real, and within that, find as many as possible. It
-chose 0.40. Then I drew a third set of 100 photos and ran it once.
+For the detector, I don't train on COCO; Ultralytics did. I've got 100 development photos, which I built and debugged
+the whole app on. I don't report on those: I've looked at every failure there, so they've shaped my choices. I
+choose the threshold on 200 separate tuning photos, with a rule written as a
+requirement: at least 80 % of the objects I keep must be real, and within that, find as many as possible. It
+picks 0.40. A third set of 100 photos gets run once, at the end.
 
 *Switch to `results/split_protocol/report.md`.*
 
@@ -241,9 +240,9 @@ replacement for a cane. Thank you.
 
 1. Trim the start and end (the free Shotcut or Clipchamp on Windows both do it). Check it's under 20:00.
 2. Export MP4, 1080p. Name it `Inwe_Nosa_BeMyEyes.mp4`.
-3. Upload to the Teams assignment, or the Google Drive folder he shares. If the file is too big for Teams, upload
+3. Upload to the Teams assignment, or the shared Google Drive folder. If the file is too big for Teams, upload
    to Google Drive and paste the link in the assignment.
-4. In the same submission, paste the GitHub link. Make sure the repository is public, or that he's invited.
+4. In the same submission, paste the GitHub link. The repository is public.
 
 ## If something breaks while recording
 

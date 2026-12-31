@@ -1,11 +1,11 @@
-# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC (Prof. Masoud Navidi).
+# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC.
 # Licensed under the GNU Affero General Public License v3.0. See LICENSE.
 
 """I check my depth models against MEASURED depth (NYU Depth v2, Kinect, metres).
 
 Four things get tested on each photo:
 1. Depth Anything V2 Small (relative, my default), aligned with least-squares scale and shift, then AbsRel/RMSE/δ1.
-2. DPT-hybrid / MiDaS v3 (relative), same alignment. The same model family the course notebook used in session 3.
+2. DPT-hybrid / MiDaS v3 (relative), same alignment.
 3. Depth Anything V2 Metric Indoor (metres straight out of the model, NO alignment): could I ever say "2 metres"?
 4. My actual output: for each YOLO object I compare my near-to-far ORDER with the order from the Kinect depth.
 

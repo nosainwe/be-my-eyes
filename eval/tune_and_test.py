@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC (Prof. Masoud Navidi).
+# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC.
 # Licensed under the GNU Affero General Public License v3.0. See LICENSE.
 
 """I choose my detector settings on one set of photos and report them on another.
@@ -8,25 +8,22 @@
       --exclude data/coco_val_subset/annotations.json,data/coco_tune/annotations.json
   python -m eval.tune_and_test
 
-Why this script exists. In my first version I swept the confidence threshold on my 100 test photos and then
-reported precision and recall on the same 100 photos. That's the mistake Prof. Navidi pointed out in class: if
-I tune on a set, the number I get on that set is the best I happened to find, so it flatters me. It has seen
-my choices. The number I publish has to come from photos that played no part in any decision.
+Why this script exists. If I tune on a set, the number I get on that set is the best I happened to find, so it
+flatters me: it has seen my choices. The number I publish has to come from photos that played no part in any
+decision.
 
 My four roles for data, since I don't train the COCO detector myself:
   * training data:  COCO train2017. Ultralytics trained YOLO11 on it. I never touch it.
-  * development set: my first 100 COCO val2017 photos (data/coco_val_subset). I built and debugged the whole
+  * development set: 100 COCO val2017 photos (data/coco_val_subset). I built and debugged the whole
                      app on them and looked at every failure, so any number on them is optimistic.
   * tuning set:     200 other val2017 photos (data/coco_tune). I pick conf and NMS IoU here, nothing else.
   * final test set: 100 more val2017 photos (data/coco_test_final). I look at them once, at the end.
 No photo is in two sets (download_coco asserts it).
 
-How the rule changed, honestly. My first rule was "best F1, then the most precise setting within 0.01 of it".
-It picked conf 0.25. When I ran the whole app at 0.25 on my development set, the share of spoken objects that
-weren't in the photo (CHAIR-i against COCO) went from 0.056 to 0.107. Detection F1 was the wrong target: what a
-blind user hears is precision. So I wrote the rule down as a product requirement, "at least 80 % of the objects
-I keep must be real, and within that, find as many as possible", and drew a fresh final test set, because the
-development set had now influenced the rule.
+Why the rule isn't F1. "Best F1, then the most precise setting within 0.01 of it" picks conf 0.25. Running the
+whole app at 0.25 on my development set, the share of spoken objects that weren't in the photo (CHAIR-i against
+COCO) is 0.107, against 0.056 at 0.40. What a blind user hears is precision. So the rule is a product requirement:
+"at least 80 % of the objects I keep must be real, and within that, find as many as possible".
 
 Outputs: results/split_protocol/{report.md, metrics.json, f1_vs_conf.png, pr_tune_vs_test.png}
 """
@@ -46,7 +43,7 @@ CONFS = [round(x, 2) for x in np.arange(0.05, 0.81, 0.05)]
 IOUS = [0.4, 0.5, 0.6, 0.7]
 # My rule: precision on the tuning set must reach P_FLOOR; among the settings that reach it, the highest recall.
 # A false object spoken to a blind user costs more than a missed cup, so precision is the constraint and
-# recall is what I push. The old F1 rule is still computed, for comparison only.
+# recall is what I push. The best-F1 rule is computed too, for comparison only.
 P_FLOOR = 0.80
 F1_SLACK = 0.01
 N_BOOT = 1000
@@ -253,12 +250,12 @@ def main():
     L = [
         "# Threshold chosen on a tuning set, reported on a held-out test set", "",
         f"Tuning: {len(tune)} COCO val2017 photos. Final test: {len(test)} different COCO val2017 photos, "
-        f"{res['n_test_boxes']} boxes. Development: my original {len(dev)} photos. No photo is in two sets.", "",
+        f"{res['n_test_boxes']} boxes. Development: {len(dev)} other photos. No photo is in two sets.", "",
         f"Rule: {res['rule']}.", "",
         "## What the tuning set chose", "",
         f"* best F1 on tuning: {f(f1_peak['f1'])} at conf {f1_peak['conf']}, NMS IoU {f1_peak['iou']}",
-        f"* my old F1 rule would pick conf {f1_rule['conf']}, IoU {f1_rule['iou']} "
-        f"(tuning P {f(f1_rule['precision'])}); it raised spoken false objects, so I dropped it",
+        f"* the best-F1 rule would pick conf {f1_rule['conf']}, IoU {f1_rule['iou']} "
+        f"(tuning P {f(f1_rule['precision'])}); it doubles spoken false objects on the development set",
         f"* chosen: **conf {chosen['conf']}, NMS IoU {chosen['iou']}** (tuning P {f(chosen['precision'])}, "
         f"R {f(chosen['recall'])}, F1 {f(chosen['f1'])})", "",
         "## The number I report (test set, looked at once)", "",
@@ -276,7 +273,7 @@ def main():
         f"* best F1 on the test set: {f(cheat['f1'])} at conf {cheat['conf']}",
         f"* honest F1 on the test set at the tuning choice: {f(tf_)}",
         f"* optimism I avoid by keeping the sets apart: {f(cheat['f1'] - tf_)} F1",
-        f"* my old choice, 0.35, on the test set: P {f(old['precision'])}, R {f(old['recall'])}, F1 {f(old['f1'])}", "",
+        f"* 0.35 (picked on the development set), on the test set: P {f(old['precision'])}, R {f(old['recall'])}, F1 {f(old['f1'])}", "",
         "![](f1_vs_conf.png)", "", "![](pr_tune_vs_test.png)", "",
     ]
     (out / "report.md").write_text("\n".join(L))

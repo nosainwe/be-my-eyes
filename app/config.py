@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC (Prof. Masoud Navidi).
+# Copyright (c) 2026 Nosa Peter Inwe. AI and Innovation Workshop, UPEC.
 # Licensed under the GNU Affero General Public License v3.0. See LICENSE.
 
 """All my settings in one place.
@@ -67,8 +67,8 @@ class Settings:
     # conf 0.40 and NMS IoU 0.5 come from eval/tune_and_test.py, chosen on 200 COCO *tuning* photos that are in
     # neither of my test sets. The rule is a product requirement: at least 80 % of the objects I keep must be real
     # (a phantom object becomes a spoken lie), and within that, find as many as possible. On the untouched final
-    # test set this gives precision 0.82 (95 % CI 0.78-0.86). I used to pick 0.35 on my development photos, which
-    # leaked them into the choice; on fresh photos 0.35 only reaches 0.79 precision.
+    # test set this gives precision 0.82 (95 % CI 0.78-0.86). 0.35, picked on my development photos, only
+    # reaches 0.79 precision on fresh photos.
     det_conf: float = _envf("DET_CONF", 0.40)
     # NMS IoU 0.5: a box overlapping a better box of the same class by more than half gets deleted as a duplicate.
     # It merges duplicates on one object but keeps two people standing side by side. 0.4-0.7 barely differed.
@@ -85,8 +85,8 @@ class Settings:
     # Depth of an object = median over the middle of its box. 0.5 keeps the inner half of the width and
     # height, which throws away most of the background that leaks in at the edges of a box.
     depth_center_frac: float = _envf("DEPTH_CENTER_FRAC", 0.5)
-    # Distance bands on normalised nearness (1 = closest thing in this photo). Quartiles: easy to explain
-    # in class, and I can check them against the near-to-far order.
+    # Distance bands on normalised nearness (1 = closest thing in this photo). Quartiles: easy to explain,
+    # and I can check them against the near-to-far order.
     band_very_close: float = 0.75
     band_close: float = 0.50
     band_middle: float = 0.25
@@ -126,7 +126,7 @@ class Settings:
 
     # ---------- Scene type (CLIP zero-shot) ----------
     scene_enabled: bool = _env("SCENE_ENABLED", "1") == "1"
-    scene_model: str = _env("SCENE_MODEL", "openai/clip-vit-base-patch32")  # the same CLIP as my session 2 search
+    scene_model: str = _env("SCENE_MODEL", "openai/clip-vit-base-patch32")  # small enough for a CPU
     # 0.4 over 20 settings: chance is 0.05, so 0.4 means CLIP clearly prefers one caption. Lower and it guesses.
     scene_min_prob: float = _envf("SCENE_MIN_PROB", 0.4)
 
@@ -137,7 +137,6 @@ class Settings:
     # ---------- Credits shown in the UI ----------
     author: str = "Nosa Peter Inwe"
     course: str = _env("COURSE_TITLE", "AI and Innovation Workshop, UPEC")
-    professor: str = _env("PROFESSOR_NAME", "Masoud Navidi")
 
 
 SETTINGS = Settings()

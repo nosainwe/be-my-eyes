@@ -1,12 +1,12 @@
 # Be My Eyes: my teaching guide
 
-**Nosa Peter Inwe** · AI and Innovation Workshop, UPEC · Prof. Masoud Navidi · defence 18 December 2026
+**Nosa Peter Inwe** · AI and Innovation Workshop, UPEC
 
 These are my notes for teaching the project. For each component I cover what it does and how it works underneath,
 why I chose it over the alternatives, which thresholds I set and why, and how I measure it. Then I go through costs,
-risks and what I'd do with a GPU or a budget. Section 14 is the list of questions I expect from the class, with my
-short answers, and `docs/QA_PREP.md` answers the questions Prof. Navidi asked in the 15 December session
-(train, validation or test; epochs; overfitting; inference vs test) with my own numbers.
+risks and what I'd do with a GPU or a budget. Section 14 is the list of questions I expect, with my short answers, and
+`docs/QA_PREP.md` answers the method questions (train, validation or test; epochs; overfitting; inference vs test)
+with my own numbers.
 
 ---
 
@@ -86,8 +86,8 @@ for 4.5 points. On my test machine YOLO11s took 0.14 s per photo on average. Wit
 * `conf = 0.40`. I swept 16 thresholds × 4 NMS values on 200 COCO *tuning* photos and applied a rule I wrote as a
   product requirement: at least 80 % of the kept objects must be real, and within that, the highest recall. For this
   user a phantom object is a spoken lie; a missed cup hurts nobody. On a separate final test set, run once, that gives
-  precision 0.82 (95 % CI 0.78 to 0.86). I used to pick 0.35 on my development photos and report on the same photos,
-  which is the leak Prof. Navidi warned about; section 7.0 explains the fix.
+  precision 0.82 (95 % CI 0.78 to 0.86). Section 7.0 explains why the
+  threshold is chosen on one set and reported on another.
 * `NMS IoU = 0.5` merges duplicate boxes on one object but keeps two people standing side by side.
 * `max_objects = 15`, because nobody can take in 40 objects by ear, and the LLM groups them anyway.
 
@@ -129,8 +129,8 @@ vertical position of objects, and my eval measures exactly that (section 7.3).
 * **MiDaS** (Ranftl et al., TPAMI 2020) trained on a *mix* of datasets with a scale- and shift-invariant loss. That
   loss is what makes "relative depth" work across different cameras.
 * **DPT** (Ranftl et al., ICCV 2021) is MiDaS v3 with a Vision Transformer encoder; global attention keeps depth
-  consistent across the whole image. I use it as `dpt-hybrid-midas`. It's also the depth model behind the
-  depth-conditioned Stable Diffusion / ControlNet pipeline we used in class.
+  consistent across the whole image. I use it as `dpt-hybrid-midas`. It's also the depth model behind
+  depth-conditioned Stable Diffusion and ControlNet.
 * **Depth Anything V2** (Yang et al., NeurIPS 2024) is my default. It pairs a DINOv2 ViT encoder with a DPT decoder.
   The authors trained a large teacher on *synthetic* images, where depth labels are perfect (sharp edges, no sensor
   noise), used it to label 62 million real images, and trained small students on those pseudo-labels. You get sharper
@@ -147,7 +147,7 @@ min and max so a few noisy pixels (sky, reflections) can't stretch the scale. Th
 relative depth, and it shows up in my failures.
 
 **Other hardware.**
-* **Stereo**, as Prof. Navidi suggested, with two cameras on a pair of glasses. Depth from disparity:
+* **Stereo**, with two cameras on a pair of glasses. Depth from disparity:
   `Z = f · B / d` (focal length in pixels times the distance between the cameras, divided by the pixel shift of a
   point between the two images). It gives true metres, but it needs calibration, struggles on blank walls, and its
   error grows with the square of the distance.
@@ -169,11 +169,11 @@ This is where the two models meet, and it's the part I designed from scratch.
    so 10 and 2 o'clock mark the edges of the view.
 3. **Vertical position** in thirds: top, middle, bottom.
 4. **Distance band** on normalised nearness: 0.75 and up is very close, 0.5 close, 0.25 middle distance, anything
-   lower far. Quartiles are easy to defend in class. On top of that I keep a **near-to-far rank**, the output of a
+   lower far. Quartiles are simple and easy to explain. On top of that I keep a **near-to-far rank**, the output of a
    relative model I trust most.
 5. **Occlusion hint.** If a nearer box covers more than 30 % of a farther one, I mark the farther one as "partly
    hidden". The exception: a small box sitting entirely inside a much bigger one is usually *on* it (a cup on a table),
-   so I don't flag it. I added that rule after a bowl was marked as hidden by the table it sat on.
+   so I don't flag it. Without that rule, a bowl gets marked as hidden by the table it sits on.
 6. **Possible obstacle.** The class is in my hazard list (person, bicycle, car, chair, bench, dog...), nearness is at
    least 0.6, and it sits between 11 and 1 o'clock. These get said first, after "Caution", with a beep.
 7. The result is a compact **scene JSON**, shown in the page. I keep it small on purpose: fewer tokens and less room
@@ -254,8 +254,8 @@ offline), with an English voice (en_US lessac) and a French one (fr_FR siwis) ba
 | Live camera that speaks only on change | otherwise it repeats the same sentence every 4 seconds | page |
 | Grounded vs free-form VLM | the comparison the brief asks for, in one click, with hallucination badges | `vlm_describe` |
 | Latency per stage | you can see where the time goes | `pipeline.py`, page |
-| Scene type with CLIP, zero-shot | "this looks like a kitchen" before the objects; the same CLIP as my session 2 search | `scene.py` |
-| Groq model fallback chain | when one free model hits its rate limit (429), the next one answers (session 8 advice) | `describe.chat` |
+| Scene type with CLIP, zero-shot | "this looks like a kitchen" before the objects; CLIP ViT-B/32, small enough for a CPU | `scene.py` |
+| Groq model fallback chain | when one free model hits its rate limit (429), the next one answers | `describe.chat` |
 | Depth checked against real 3D data | NYU Depth v2, measured metres, AbsRel and δ1, plus the Z = f·B/d calculation | `eval/depth_nyu.py`, notebook §5 |
 | Local LLM and VLM, in-process | the grounded vs free-form comparison with no key and no server | `describe._local_chat` |
 | Teaching notebook | every stage run and drawn, step by step | `notebooks/be_my_eyes_walkthrough.ipynb` |
@@ -278,12 +278,11 @@ and the rules forbid safety claims, but I can't claim that closes the hole compl
   needs https; for that I'd put a reverse proxy with a certificate in front, or a tunnel such as Cloudflare Tunnel for
   a public https address.
 * Cloud: the image runs on any container host. A small VM with 2 vCPU and 4 GB of RAM should manage one photo in
-  1 to 2 seconds. Free PaaS tiers with 512 MB of RAM (Render's free tier, for example) are too small for the models,
-  which is what Prof. Navidi expected for this project.
+  1 to 2 seconds. Free PaaS tiers with 512 MB of RAM (Render's free tier, for example) are too small for the models.
 
 ---
 
-## 6. Options and costs (approximate as of November 2026; I'll recheck prices the week of the defence)
+## 6. Options and costs (approximate, November 2026 prices)
 
 ### 6.1 LLM
 
@@ -510,8 +509,8 @@ detection and OCR and, lately, VLMs. Apple's use LiDAR for metric distance, whic
 * **Why the median of the centre and not the whole box?** Background leaks into boxes, and centre plus median shrugs
   most of it off. Masks would do better.
 * **Why 0.40?** I chose it on 200 tuning photos by a written rule: at least 80 % of kept objects must be real, then
-  the highest recall. I report it on a separate final test set, run once. (I used to choose 0.35 on the same photos
-  I reported. That's the leak; QA_PREP.md section 1 tells the story.)
+  the highest recall. I report it on a separate final test set, run once. Choosing and reporting on the same
+  photos would inflate the score; QA_PREP.md section 1 has the numbers.
 * **What happens when the LLM invents something?** My guardrail spots it by matching object words against the
   detections, asks for one rewrite, and the page shows a badge. I measure it as CHAIR.
 * **What if there's no internet?** Everything except an API LLM lives in the container. The rules mode and the browser

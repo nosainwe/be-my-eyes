@@ -182,12 +182,49 @@ ground truth, so a detector mistake counts against the grounded side too.
 After the rewrite, 1.7 % of the grounded mentions were still missing from the detections. The grounded side invents
 less and says more of what's really there. The tiny VLM is terse ("Appliances.") and sometimes invents (a cat in a
 truck window). The 1.5B model also bends my rules in ways object-level CHAIR can't see: it says "behind you" or
-"to your left" instead of clock directions. A 70B model on Groq follows them far better. The same
-comparison on Groq runs with:
+"to your left" instead of clock directions.
+
+### The same 50 photos with bigger models on Groq (31 December 2026)
+
+Here GPT-OSS 120B reads my scene JSON and Qwen 3.8 27B looks at the photo. I kept conf 0.35 so only the models change
+against the table above. All 100 calls succeeded, and one model wrote every row on each side.
+
+| metric | grounded LLM, GPT-OSS 120B | free-form VLM, Qwen 3.8 27B |
+|---|---|---|
+| CHAIR-i vs ground truth ↓ | 0.048 | 0.124 |
+| CHAIR-s vs ground truth ↓ | 0.14 | 0.34 |
+| coverage of the true object types ↑ | 0.66 | 0.53 |
+| coverage of detected object types ↑ | 0.90 | 0.65 |
+| descriptions giving metres | 0 % | 0 % |
+| words per description | 35.6 | 34.4 |
+| seconds per description | 0.59 | 1.00 |
+| paid price per 1,000 descriptions | ≈ $0.38 | ≈ $1.62 |
+
+The CHAIR-i gap is 0.075, with a 95 % interval of 0.017 to 0.134 (`eval/llm_comparison.py`). On paper, the grounded
+side wins. **The photos say otherwise.** CHAIR marked 17 VLM descriptions as inventing something, and a check by eye
+found that 12 of them describe something really in the photo. The scorer reads a desk as a "dining table", a "stuffed
+bear" as a wild bear, a scooter as a motorcycle, and a "ball boy" as a ball. COCO also leaves real things unlabelled, such as a desk phone. The clear VLM
+mistakes are 4: a truck called a bus, a camera called a phone, a parking meter called a fire hydrant, and restaurant
+tables that aren't visible. One more, a fruit bowl, is too hard to call. The grounded side has 7 marked descriptions.
+Of those, 4 are clearly wrong and all come from the detector (a truck called a bus, sliced bread called a sandwich,
+and a keyboard and a bench that aren't there). So I can't claim that my pipeline invents less than a strong
+VLM. The metric also favours my side: the grounded LLM is handed COCO's own words, and the VLM has to hit them by
+chance.
+
+The 120B model has its own fault, and CHAIR can't see it. It said "Caution" in all 24 photos where my rules flagged an
+obstacle, which is right, but also in 15 of the 26 photos where they flagged nothing: a keyboard, a hot dog, a tie and a computer mouse, for example. The
+1.5B model had the opposite fault and warned in only 7 of the 24. False warnings teach a blind user to ignore the real
+ones. "Behind you" and "next to you" are gone, and 36 of the 50 descriptions use clock directions, against 0 before.
+
+What my pipeline still offers is a stated direction and relative distance for each object, a JSON I can inspect, and
+photos that never leave the machine.
 
 ```bash
-python -m eval.run_eval --provider groq --vlm --sleep 2 --out coco100_groq
+DET_CONF=0.35 GROQ_FALLBACKS= LLM_WAIT_429=1 python -m eval.run_eval --provider groq --vlm --sleep 2 --limit 50 --depth-compare "" --out coco50_groq
+python -m eval.llm_comparison results/coco50_groq results/coco50_local
 ```
+
+The free tier allows 100 requests a day per model, so 50 photos is what fits in one day with room for rewrites.
 
 ## Latency (CPU, seconds per photo, after a warm-up photo)
 
@@ -199,7 +236,7 @@ python -m eval.run_eval --provider groq --vlm --sleep 2 --out coco100_groq
 | OCR | 0.16 | 0.15 | 0.25 |
 | **perception total** | **≈ 0.87** | | **≈ 1.3** |
 
-Depth eats about 65 % of the time. An LLM call adds roughly 0.3 to 1 s on Groq, or 2 to 10 s with a local 3B model on
+Depth eats about 65 % of the time. An LLM call adds 0.59 s on average on Groq, or 2 to 10 s with a local 3B model on
 a CPU. On a GPU the perception side would drop under 0.1 s.
 
 ## What went wrong (from `gallery.html`)

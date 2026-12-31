@@ -146,7 +146,7 @@ def main():
             err = None
         except Exception as e:
             d, err = D.describe(scene, "template", a.lang, a.detail), f"{type(e).__name__}: {str(e)[:150]}"
-        lat["llm_s"].append(time.perf_counter() - t)
+        lat["llm_s"].append(time.perf_counter() - t if err else d["meta"]["latency_s"])
         gt_labels = {g[0] for g in gts}
         det_labels = {o.label for o in objs}
         g_det = d["grounding"]
@@ -167,7 +167,7 @@ def main():
                                  "metres": gv_gt["invented_distance"], "words": len(v["text"].split()),
                                  "coverage_gt": gv_gt["coverage"], "coverage": gv_det["coverage"],
                                  "latency": v["meta"].get("latency_s")})
-                lat["vlm_s"].append(time.perf_counter() - t)
+                lat["vlm_s"].append(v["meta"]["latency_s"])  # leaves out my rate-limit pauses
             except Exception as e:
                 v = {"text": None, "error": f"{type(e).__name__}: {str(e)[:150]}"}
         lat["total_s"].append(sum(lat[s][-1] for s in ("detection_s", "depth_s", "fusion_s", "llm_s")) + (lat["ocr_s"][-1] if a.ocr else 0))

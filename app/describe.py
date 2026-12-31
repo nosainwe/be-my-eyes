@@ -99,11 +99,12 @@ def _local_chat(messages: list[dict], vision: bool, max_tokens: int) -> tuple[st
 def _reasoning(base: str, model: str) -> tuple[dict, int]:
     """Extra request fields and extra tokens for models that think before they answer. I keep the thinking as
     short as Groq allows: my task is rewriting data, and a blind user is waiting. gpt-oss can't switch it off,
-    so I add 600 tokens of room, otherwise the thinking could eat the budget and leave an empty answer."""
+    and one crowded photo cost 782 tokens, so I add 1,200 tokens of room. Without it the thinking could eat the budget
+    and leave an empty answer."""
     if "groq.com" not in base:
         return {}, 0
     if "gpt-oss" in model:
-        return {"reasoning_effort": "low"}, 600
+        return {"reasoning_effort": "low"}, 1200
     if "qwen3" in model:
         return {"reasoning_effort": "none"}, 0
     return {}, 0
@@ -155,6 +156,8 @@ def chat(messages: list[dict], provider: str, vision: bool = False, max_tokens: 
         usage = data.get("usage") or {}
         text = data["choices"][0]["message"]["content"] or ""
         text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()  # Qwen3 can print its reasoning first
+        if not text:  # an empty answer must not pass as a clean one: silence invents nothing and would score perfectly
+            raise RuntimeError(f"{m} returned an empty answer")
         return text, {
             "provider": provider, "model": m, "latency_s": round(time.perf_counter() - t0, 3),
             "prompt_tokens": usage.get("prompt_tokens"), "completion_tokens": usage.get("completion_tokens"),

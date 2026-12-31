@@ -200,10 +200,12 @@ mode (`template`) shows the difference, and it's also my offline fallback.
 
 **Follow-up questions** (`/api/ask`): "Is there somewhere to sit?" gets answered from the same JSON under the same rules.
 
-**Which model.** On free tiers: Llama 3.3 70B on Groq (very fast hardware, rate limits on the free tier), Gemini 2.5
+**Which model.** On free tiers: GPT-OSS 120B on Groq (very fast hardware, 100 requests a day), Gemini 2.5
 Flash, the `:free` models on OpenRouter, or Llama 3.2 3B running locally in Ollama. Rewriting structured data is an
-easy job, so a small local model copes. A 70B model groups better, phrases better, and follows all the rules at once
-more reliably.
+easy job, so a small local model copes. On the same 50 photos the 120B model used clock directions where the 1.5B
+model said "behind you", but it also said "Caution" about harmless things in 15 of 26 photos (see
+[RESULTS.md](RESULTS.md)). Groq shut down my first models, Llama 3.3 70B among them, for free accounts in summer 2026.
+That's a real risk of building on someone else's API, and it's why the rules mode and the local option exist.
 
 ### 3.5 A second detector for mobility hazards (fine-tuned by me)
 
@@ -288,14 +290,14 @@ and the rules forbid safety claims, but I can't claim that closes the hole compl
 
 | option | type | cost | notes |
 |---|---|---|---|
-| Groq, Llama 3.3 70B | API | free tier with rate limits; paid ≈ $0.59 per M input and $0.79 per M output tokens | fastest; my default |
+| Groq, GPT-OSS 120B | API | free tier with rate limits; paid ≈ $0.33 per M input and $0.71 per M output tokens | fastest; my default |
 | Google Gemini 2.5 Flash | API | free tier; paid ≈ $0.30 per M in, $2.50 per M out | also works as a VLM |
 | OpenAI GPT-4o-mini / GPT-4.1-mini | API | ≈ $0.15-0.40 per M input | no free tier |
 | OpenRouter `:free` models | API | free, low limits | many open models |
 | Ollama, Llama 3.2 3B or Qwen 2.5 7B | local | free; needs 4-8 GB RAM | offline and private, 2-10 s on a CPU |
 
-One description uses roughly 600 input and 80 output tokens. At Groq's paid rate that's about $0.0004, so **1,000
-descriptions cost roughly $0.42**. Local runs cost nothing per call but need the hardware, and they're slower on a laptop.
+One description used 818 input and 156 output tokens on average, thinking included. At Groq's paid rate that's about
+$0.0004, so **1,000 descriptions cost roughly $0.38**. Local runs cost nothing per call but need the hardware, and they're slower on a laptop.
 
 ### 6.2 TTS
 
@@ -320,7 +322,7 @@ $1-1.50 per 1,000 images for labels, and none of them gives you depth.
 
 ### 6.4 My grounded pipeline vs an end-to-end VLM
 
-| | my grounded pipeline | free-form VLM (Llama 4 Scout, Gemini, Qwen2.5-VL, GPT-4o) |
+| | my grounded pipeline | free-form VLM (Qwen 3.8, Gemini, Qwen2.5-VL, GPT-4o) |
 |---|---|---|
 | richness | 80 classes, no colours or actions | colours, actions, scene type, text |
 | hallucination | controlled and measured | can invent objects and distances |
@@ -331,7 +333,9 @@ $1-1.50 per 1,000 images for labels, and none of them gives you depth.
 
 Measured on 50 COCO photos with free local models (Qwen2.5-1.5B grounded, SmolVLM-500M free-form): the grounded side
 invented 7.1 % of its object mentions against 10.8 % for the VLM, and covered 89 % of the detected object types against
-47 % (details in [RESULTS.md](RESULTS.md)).
+47 %. With bigger models on Groq (GPT-OSS 120B against Qwen 3.8 27B) the scores were 4.8 % and 12.4 %. A check by eye
+showed that most of the VLM's marks were scoring errors, though, so I don't claim that my side invents less than a
+strong VLM (details in [RESULTS.md](RESULTS.md)).
 
 My honest conclusion: a modern VLM *describes* better. My pipeline is more *trustworthy* about where things are and
 how near. A production system would use both, the VLM for richness and detector plus depth as the check on it.

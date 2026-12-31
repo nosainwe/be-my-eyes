@@ -90,7 +90,7 @@ def test_groq_retired_model_and_reasoning_room(monkeypatch):
     monkeypatch.setattr(D.httpx, "post", fake)
     text, _ = D.chat([{"role": "user", "content": "hi"}], "groq", max_tokens=100)
     assert text == "A chair." and len(sent) == 2
-    assert sent[0]["reasoning_effort"] == "low" and sent[0]["max_tokens"] == 700
+    assert sent[0]["reasoning_effort"] == "low" and sent[0]["max_tokens"] == 1300
 
 
 def test_hazard_vocabulary_and_only():

@@ -72,6 +72,27 @@ def test_groq_fallback_chain(monkeypatch):
     assert len(calls) == 2 and meta["model"] == calls[1] and meta["skipped_models"]
 
 
+def test_groq_retired_model_and_reasoning_room(monkeypatch):
+    """Groq shut down my first models. A retired one must hand over to the next, and thinking needs extra tokens."""
+    import httpx
+    from app import describe as D
+
+    sent = []
+
+    def fake(url, headers, json, timeout):
+        sent.append(json)
+        req = httpx.Request("POST", url)
+        if len(sent) == 1:
+            return httpx.Response(400, request=req, json={"error": {"code": "model_decommissioned"}})
+        return httpx.Response(200, request=req, json={"choices": [{"message": {"content": "A chair."}}]})
+
+    monkeypatch.setenv("GROQ_API_KEY", "test")
+    monkeypatch.setattr(D.httpx, "post", fake)
+    text, _ = D.chat([{"role": "user", "content": "hi"}], "groq", max_tokens=100)
+    assert text == "A chair." and len(sent) == 2
+    assert sent[0]["reasoning_effort"] == "low" and sent[0]["max_tokens"] == 700
+
+
 def test_hazard_vocabulary_and_only():
     """Stairs from my hazard detector are checked like COCO objects, but a COCO ground-truth check ignores them."""
     from app import grounding as G

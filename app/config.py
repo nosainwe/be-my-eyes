@@ -27,11 +27,13 @@ PROVIDERS: dict[str, dict[str, str]] = {
     "groq": {
         "base_url": "https://api.groq.com/openai/v1",
         "key_env": "GROQ_API_KEY",
-        "text_model": _env("GROQ_TEXT_MODEL", "llama-3.3-70b-versatile"),
-        "vision_model": _env("GROQ_VISION_MODEL", "meta-llama/llama-4-scout-17b-16e-instruct"),
+        # Groq shut down Llama 3.3 70B, Llama 4 Scout, Qwen3 32B and Llama 3.1 8B for free accounts in July and
+        # August 2026, so I moved to the models it still serves. qwen3.8-27b is the one that takes images on a free account.
+        "text_model": _env("GROQ_TEXT_MODEL", "openai/gpt-oss-120b"),
+        "vision_model": _env("GROQ_VISION_MODEL", "qwen/qwen3.8-27b"),
         # Free-tier limits are per model, so when one model answers 429 (rate limit) I move to the next one
         # in this list instead of failing. Comma-separated, tried left to right after text_model.
-        "fallbacks": _env("GROQ_FALLBACKS", "openai/gpt-oss-20b,qwen/qwen3-32b,llama-3.1-8b-instant"),
+        "fallbacks": _env("GROQ_FALLBACKS", "openai/gpt-oss-20b,qwen/qwen3.8-27b"),
     },
     "gemini": {
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
@@ -123,6 +125,9 @@ class Settings:
     llm_temperature: float = _envf("LLM_TEMPERATURE", 0.2)  # low randomness means fewer made-up details
     llm_max_tokens: int = int(_envf("LLM_MAX_TOKENS", 350))
     llm_timeout: float = _envf("LLM_TIMEOUT", 30)
+    # The free tier allows 8,000 tokens a minute per model. In the app I switch model on a 429, because someone is
+    # waiting. In an evaluation I wait and ask the same model again (LLM_WAIT_429=1), so one model writes every row.
+    llm_wait_429: bool = _env("LLM_WAIT_429", "0") == "1"
 
     # ---------- Scene type (CLIP zero-shot) ----------
     scene_enabled: bool = _env("SCENE_ENABLED", "1") == "1"

@@ -154,7 +154,7 @@ def main():
         desc_rows.append({"chair_i_det": g_det["chair_i"], "chair_s_det": g_det["chair_s"], "coverage": g_det["coverage"],
                           "chair_i_gt": g_gt["chair_i"], "chair_s_gt": g_gt["chair_s"], "metres": g_det["invented_distance"],
                           "words": len(d["text"].split()), "repaired": d.get("repaired", False), "error": err,
-                          "tokens": d["meta"].get("prompt_tokens")})
+                          "tokens": d["meta"].get("prompt_tokens"), "latency": d["meta"].get("latency_s")})
         v = None
         if a.vlm:
             time.sleep(a.sleep)
@@ -165,7 +165,8 @@ def main():
                 gv_det = grounding.check(v["text"], det_labels)
                 vlm_rows.append({"chair_i_gt": gv_gt["chair_i"], "chair_s_gt": gv_gt["chair_s"],
                                  "metres": gv_gt["invented_distance"], "words": len(v["text"].split()),
-                                 "coverage_gt": gv_gt["coverage"], "coverage": gv_det["coverage"]})
+                                 "coverage_gt": gv_gt["coverage"], "coverage": gv_det["coverage"],
+                                 "latency": v["meta"].get("latency_s")})
                 lat["vlm_s"].append(time.perf_counter() - t)
             except Exception as e:
                 v = {"text": None, "error": f"{type(e).__name__}: {str(e)[:150]}"}
@@ -196,6 +197,9 @@ def main():
         vals = [r[key] for r in rows if r.get(key) is not None]
         return round(float(np.mean(vals)), 4) if vals else None
 
+    # When the LLM fails, that row holds my rules-mode text. Averaging it in would credit the LLM with the rules'
+    # score, so I leave those rows out here and report how many there were.
+    llm_rows = [r for r in desc_rows if not r["error"]]
     res = {
         "config": {"images": len(recs), "yolo": SETTINGS.yolo_weights, "det_conf": SETTINGS.det_conf, "depth": a.depth,
                    "depth_compare": a.depth_compare, "provider": a.provider, "lang": a.lang, "detail": a.detail,
@@ -207,10 +211,11 @@ def main():
         "position": {"clock_sector_agreement": round(pos_agree / pos_tot, 4) if pos_tot else None, "matched_objects": pos_tot},
         "depth": {"spearman_vs_compare": M.summarise(depth_sp), "pairwise_order_agreement_vs_compare": M.summarise(depth_pair),
                   "spearman_nearness_vs_box_bottom": M.summarise(persp_sp), "distance_bands": dict(bands)},
-        "description": {k: agg(desc_rows, k) for k in ("chair_i_det", "chair_s_det", "coverage", "chair_i_gt", "chair_s_gt",
-                                                       "metres", "words", "repaired", "tokens")},
+        "description": {k: agg(llm_rows, k) for k in ("chair_i_det", "chair_s_det", "coverage", "chair_i_gt", "chair_s_gt",
+                                                       "metres", "words", "repaired", "tokens", "latency")},
         "description_errors": sum(1 for r in desc_rows if r["error"]),
-        "vlm": {k: agg(vlm_rows, k) for k in ("chair_i_gt", "chair_s_gt", "coverage_gt", "coverage", "metres", "words")} if vlm_rows else None,
+        "vlm": {k: agg(vlm_rows, k) for k in ("chair_i_gt", "chair_s_gt", "coverage_gt", "coverage", "metres", "words", "latency")} if vlm_rows else None,
+        "vlm_errors": (len(recs) - len(vlm_rows)) if a.vlm else None,
         "hazard_image_rate": round(hazard_imgs / len(recs), 4),
         "latency": {k: M.summarise(v) for k, v in lat.items()},
     }

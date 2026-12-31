@@ -38,7 +38,8 @@ def main(folder: str):
     said = ["caution" in r["description"].lower() for r in rows]
     print(f"  Caution said: {sum(a and b for a, b in zip(said, flagged))} of {sum(flagged)} photos with a flagged obstacle, "
           f"{sum(a and not b for a, b in zip(said, flagged))} of {len(rows) - sum(flagged)} photos without one")
-    print(f"  clock directions used in {sum(bool(re.search("o.clock", r['description'])) for r in rows)} descriptions")
+    clock = sum(bool(re.search("o.clock", r["description"])) for r in rows)
+    print(f"  clock directions used in {clock} descriptions")
 
 
 if __name__ == "__main__":

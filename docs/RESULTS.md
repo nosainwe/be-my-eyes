@@ -203,18 +203,19 @@ against the table above. All 100 calls succeeded, and one model wrote every row 
 The CHAIR-i gap is 0.075, with a 95 % interval of 0.017 to 0.134 (`eval/llm_comparison.py`). On paper, the grounded
 side wins. **The photos say otherwise.** CHAIR marked 17 VLM descriptions as inventing something, and a check by eye
 found that 12 of them describe something really in the photo. The scorer reads a desk as a "dining table", a "stuffed
-bear" as a wild bear, a scooter as a motorcycle, and a "ball boy" as a ball. COCO also leaves real things unlabelled, such as a desk phone. The clear VLM
-mistakes are 4: a truck called a bus, a camera called a phone, a parking meter called a fire hydrant, and restaurant
-tables that aren't visible. One more, a fruit bowl, is too hard to call. The grounded side has 7 marked descriptions.
-Of those, 4 are clearly wrong and all come from the detector (a truck called a bus, sliced bread called a sandwich,
-and a keyboard and a bench that aren't there). So I can't claim that my pipeline invents less than a strong
-VLM. The metric also favours my side: the grounded LLM is handed COCO's own words, and the VLM has to hit them by
-chance.
+bear" as a wild bear, a scooter as a motorcycle, and a "ball boy" as a ball. COCO also leaves real things unlabelled,
+such as a desk phone. The clear VLM mistakes are 4: a truck called a bus, a camera called a phone, a parking meter
+called a fire hydrant, and restaurant tables that aren't visible. One more, a fruit bowl, is too hard to call. The
+grounded side has 7 marked descriptions. Of those, 4 are clearly wrong and all come from the detector (a truck called
+a bus, sliced bread called a sandwich, and a keyboard and a bench that aren't there). So I can't claim that my
+pipeline invents less than a strong VLM. The metric also favours my side: the grounded LLM is handed COCO's own words,
+and the VLM has to hit them by chance.
 
 The 120B model has its own fault, and CHAIR can't see it. It said "Caution" in all 24 photos where my rules flagged an
-obstacle, which is right, but also in 15 of the 26 photos where they flagged nothing: a keyboard, a hot dog, a tie and a computer mouse, for example. The
-1.5B model had the opposite fault and warned in only 7 of the 24. False warnings teach a blind user to ignore the real
-ones. "Behind you" and "next to you" are gone, and 36 of the 50 descriptions use clock directions, against 0 before.
+obstacle, which is right, but also in 15 of the 26 photos where they flagged nothing: a keyboard, a hot dog, a tie and
+a computer mouse, for example. The 1.5B model had the opposite fault and warned in only 7 of the 24. False warnings
+teach a blind user to ignore the real ones. "Behind you" and "next to you" are gone, and 36 of the 50 descriptions use
+clock directions, against 0 before.
 
 What my pipeline still offers is a stated direction and relative distance for each object, a JSON I can inspect, and
 photos that never leave the machine.

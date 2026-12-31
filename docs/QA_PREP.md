@@ -197,6 +197,21 @@ No, and I can prove it rather than argue it.
 5. **For reference**, Ultralytics report mAP50-95 0.47 for YOLO11s on all 5,000 val2017 photos. My mAP50 is 0.66
    on my subset; the two aren't the same metric, but they're consistent.
 
+### "Why YOLO11s, when YOLO26 exists?"
+
+I measured it. On 4,600 COCO photos I'd never used, each model with settings from the same tuning photos and the same
+rule, YOLO26s has recall 0.528 against 0.513, the same precision within the error, and the same speed. That's 1 or 2
+more objects found out of every 100. All my other results (descriptions, depth order, the final test) were measured
+with YOLO11s, so changing the detector means measuring them again. In the app the change is
+`YOLO_WEIGHTS=yolo26s.pt` with NMS IoU 0.7, but my hazard detector shares the `DET_IOU` setting, so I'd split it first.
+
+### "Why did you test on so few photos?"
+
+The final test had 100 because the whole app runs on it, with depth and descriptions, on a CPU. The detector alone is
+cheap, so I also ran it on the other 4,600 val2017 photos. Precision went from 0.819 (0.776 to 0.860) to 0.831 (0.824
+to 0.838). The small test gave the right answer with a wide interval; the large one narrows it. mAP@0.5 did move, from
+0.662 to 0.613, because it averages over classes and 100 photos hold too few boxes of the rare ones.
+
 ## 8. "You called them iterations. Are they?"
 
 No. The right words:

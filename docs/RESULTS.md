@@ -5,7 +5,7 @@
 ## Which data each number comes from
 
 Every set of photos has one job. I make choices on tuning or validation data, and the numbers I report come from a
-test set that played no part in any choice. For COCO, all three sets are drawn from val2017 (YOLO trained on
+test set that played no part in any choice. For COCO, all my sets are drawn from val2017 (YOLO trained on
 train2017), and `eval/download_coco.py` asserts that no photo is in two of them.
 
 | set | photos | job |
@@ -13,6 +13,7 @@ train2017), and `eval/download_coco.py` asserts that no photo is in two of them.
 | development (`data/coco_val_subset`) | 100 | I built and debugged the app on these and studied every failure. Optimistic. |
 | tuning (`data/coco_tune`) | 200 | I choose the confidence threshold and NMS IoU here, nothing else. |
 | final test (`data/coco_test_final`) | 100, 934 boxes | Run once, with everything frozen. **These are the numbers I report.** |
+| large test (the rest of COCO val2017) | 4,600, 32,640 boxes | YOLO11s against YOLO26s, every setting frozen beforehand. |
 | NYU Depth v2 test | 50 | Depth against measured metres. Nothing tuned on it. |
 | ROD hazards: train / val / test | 1,500 / 300 / 400 | My fine-tuned hazard detector (see the end). |
 
@@ -51,6 +52,40 @@ What the split protects against, measured on the same final test photos:
 
 Latency on the final test run is inflated, because my hazard training shared the 4 CPU cores. The clean timings are
 the ones further down (about 0.87 s of perception per photo).
+
+## The large test: YOLO11s against YOLO26s on 4,600 photos
+
+100 photos leave a wide interval. COCO val2017 has 5,000 photos and my other sets use 400, so I ran the detector on
+the 4,600 that are left. I ran YOLO26s, the newer model of the same size, on the same photos.
+
+A confidence of 0.40 doesn't mean the same thing in two models, so YOLO26s got its own settings from the same 200
+tuning photos and the same rule: conf 0.40 and NMS IoU 0.7. The confidence came out equal to YOLO11s by itself.
+YOLO26 also has a second head that needs no NMS. I tested it too, at its own threshold (0.40 again).
+
+| | YOLO11s (my app) | YOLO26s | YOLO26s, NMS-free head |
+|---|---|---|---|
+| precision | **0.831** (0.824 to 0.838) | 0.828 (0.821 to 0.834) | 0.842 (0.836 to 0.848) |
+| recall | **0.513** (0.503 to 0.523) | 0.528 (0.518 to 0.537) | 0.499 (0.489 to 0.508) |
+| recall, objects ≥ 1 % of the photo | 0.744 | 0.757 | 0.727 |
+| mAP@0.5 | 0.613 (0.606 to 0.627) | 0.625 (0.617 to 0.638) | 0.621 (0.612 to 0.633) |
+| mAP50-95, COCO evaluator | 0.452 | 0.475 | 0.474 |
+| median time per photo, 4 CPU threads | 0.060 s | 0.059 s | 0.060 s |
+
+**YOLO26s is better, by a little.** On the same photos its recall is 0.015 higher (95 % CI 0.011 to 0.019), and its
+precision can't be told apart (CI of the difference −0.009 to +0.002). Out of 100 labelled objects it finds 1 or 2
+more, at the same speed. The NMS-free head trades recall for precision and doesn't beat YOLO11s for my rule.
+
+**What the large test says about the small one.** Precision and recall both land inside the intervals I gave from 100
+photos (0.776 to 0.860, and 0.467 to 0.582), so that test was honest about its own uncertainty. The precision interval
+is now about 6 times narrower. mAP@0.5 is the exception: 0.662 on 100 photos was too high, and 0.613 is the figure to
+quote. mAP averages over classes, and with 100 photos many classes have only a handful of boxes.
+
+**Checks.** With Ultralytics' default NMS IoU of 0.7, the official COCO evaluator gives mAP50-95 0.457 for YOLO11s and
+0.475 for YOLO26s. Ultralytics publish 0.470 and 0.486 on all 5,000 photos. Both of mine sit about 1 point lower, so
+the gap between the models agrees with theirs. Full tables, with a per-class breakdown, are in
+`results/detector_comparison/report.md`; the code is `eval/compare_detectors.py`.
+
+![Precision against recall for the detectors](../results/detector_comparison/precision_recall.png)
 
 ---
 

@@ -122,3 +122,25 @@ def test_hazard_vocabulary_and_only():
     assert g["hallucinated"] == ["stairs"]
     g = G.check("Caution: stairs at 12 o'clock, close. A chair at 2 o'clock.", {"chair"}, only={"chair", "person"})
     assert g["hallucinated"] == []
+
+
+def test_detector_comparison_agrees_with_my_plain_metrics():
+    from eval import compare_detectors as C
+    rng = np.random.default_rng(0)
+    gt, preds = {}, {}
+    for i in range(20):
+        xy = rng.uniform(0, 80, (6, 2))
+        gts = [("cat" if k % 2 else "dog", (x, y, x + 20, y + 20)) for k, (x, y) in enumerate(xy)]
+        gt[i] = {"gts": gts, "crowd": [False] * 6, "big": [True] * 6}
+        preds[i] = [(lab, float(rng.uniform(.02, 1)), tuple(np.array(b) + rng.normal(0, 3))) for lab, b in gts]
+    ids = list(gt)
+    m = C.match_all(preds, gt, ids)
+    scores, tp, kept = {"cat": [], "dog": []}, 0, 0
+    for i in ids:
+        for pi, g, _ in M.match(preds[i], gt[i]["gts"]):
+            scores[preds[i][pi][0]].append((preds[i][pi][1], g is not None))
+        keep = [p for p in preds[i] if p[1] >= 0.4]
+        tp += sum(g is not None for _, g, _ in M.match(keep, gt[i]["gts"]))
+        kept += len(keep)
+    assert abs(C.ap50(m, C.class_counts(gt, ids)) - np.mean([M.average_precision(s, 60) for s in scores.values()])) < 1e-9
+    assert abs(C.prf(C.counts(m, 0.4))["precision"] - tp / kept) < 1e-9

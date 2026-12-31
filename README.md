@@ -54,6 +54,11 @@ the highest recall): conf 0.40, NMS IoU 0.5. Reported on 100 different photos (9
 | random boxes (what guessing scores) | precision 0.002 | |
 | right clock direction for detected objects | 0.971 | |
 
+**On a larger scale:** the same frozen settings on the 4,600 COCO val2017 photos I hadn't used give precision **0.831**
+(95 % CI 0.824 to 0.838), recall 0.513 and mAP@0.5 0.613. YOLO26s, tuned by the same rule, finds slightly more on the
+same photos (recall 0.528) at equal precision and speed. Details:
+[docs/RESULTS.md](docs/RESULTS.md#the-large-test-yolo11s-against-yolo26s-on-4600-photos).
+
 **Depth (Depth Anything V2 Small), NYU Depth v2 test, 50 photos with Kinect depth:**
 
 | model | AbsRel ↓ | δ1 ↑ | object order matches measured order |

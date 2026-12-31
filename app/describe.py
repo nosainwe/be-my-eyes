@@ -26,7 +26,7 @@ Hard rules:
 2. Directions use the clock face: 12 o'clock is straight ahead, 9 o'clock is left, 3 o'clock is right.
 3. Distances are RELATIVE ("very close", "close", "middle distance", "far"). Never give metres, feet or steps,
    unless "depth_is_metric" is true; then say "roughly N metres" and nothing more precise.
-4. If an object has "possible_obstacle", say it FIRST, starting with "Caution:".
+4. My own code decides what is an obstacle, not you. Follow the obstacle instruction given with the scene data.
 5. Never claim that a path is clear or safe. The detector can miss things.
 6. Group repeated objects ("three people") instead of listing each one.
 7. If "visible_text" is not empty, read it out briefly, saying it is text that was read in the image.
@@ -239,6 +239,31 @@ def _not_claims(scene: dict) -> list[str]:
     return (scene.get("visible_text") or []) + ([scene["setting"]] if scene.get("setting") else [])
 
 
+def _obstacle_rule(scene: dict) -> str:
+    """The obstacle instruction for this one photo. A general rule ("if an object is flagged, say Caution") made the
+    120B model warn about whatever was nearest, in 15 of 26 photos with no obstacle. My code already knows the
+    answer, so I tell the model which case it is in."""
+    flagged = [f"{o['label']} ({o['distance']}, {o['direction']})" for o in scene["objects_near_to_far"] if o.get("possible_obstacle")]
+    if flagged:
+        return ("Obstacle instruction: start with \"Caution:\" (\"Attention :\" in French) and warn about these flagged "
+                f"obstacles first, in a natural spoken sentence with distance and direction, grouping repeats: "
+                f"{', '.join(flagged)}. Use that word only for them.")
+    return ("Obstacle instruction: nothing is flagged in this photo. Don't use the word Caution, don't warn, and don't call "
+            "anything an obstacle. Just describe. Don't say the way is clear either.")
+
+
+_WARN = re.compile(r"\b(caution|attention|warning|careful|obstacles?|prudence)\b", re.IGNORECASE)
+
+
+def check_caution(text: str, scene: dict) -> dict:
+    """Does the warning match my hazard rule? CHAIR only looks at object names, so it never sees a false alarm."""
+    flagged = [o["label"] for o in scene["objects_near_to_far"] if o.get("possible_obstacle")]
+    warned = bool(_WARN.search(text)) and not _WARN.search(" ".join(scene.get("visible_text") or []))
+    nearest_named = not flagged or flagged[0] in grounding.mentioned_classes(text, strict=True)
+    return {"false_caution": warned and not flagged,
+            "missed_caution": bool(flagged) and not (_WARN.search(text) and nearest_named)}
+
+
 def describe(scene: dict, provider: str, lang: str = "en", detail: str = "brief") -> dict:
     labels = {o["label"] for o in scene["objects_near_to_far"]}
     if provider == "template":
@@ -248,23 +273,29 @@ def describe(scene: dict, provider: str, lang: str = "en", detail: str = "brief"
     msgs = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": f"Answer in {LANG_NAMES.get(lang, 'English')}. {DETAIL.get(detail, DETAIL['brief'])}\n"
+                                    f"{_obstacle_rule(scene)}\n"
                                     f"Scene data:\n{json.dumps(scene, ensure_ascii=False)}"},
     ]
     text, meta = chat(msgs, provider)
-    g = grounding.check(text, labels, scene.get("depth_is_metric", False), _not_claims(scene))
+    g = grounding.check(text, labels, scene.get("depth_is_metric", False), _not_claims(scene)) | check_caution(text, scene)
     repaired = False
-    # Self-correction: if my guardrail catches an invented object or a distance in metres, I tell the
+    # Self-correction: if my guardrail catches an invented object, a distance in metres or a wrong warning, I tell the
     # model exactly what it got wrong and ask once more. Only once, because every retry adds latency.
-    if g["hallucinated"] or g["invented_distance"]:
+    if g["hallucinated"] or g["invented_distance"] or g["false_caution"] or g["missed_caution"]:
         problems = []
         if g["hallucinated"]:
             problems.append(f"you mentioned {', '.join(g['hallucinated'])}, which are NOT in the data")
         if g["invented_distance"]:
             problems.append("you gave a numeric distance, which is not allowed")
+        if g["false_caution"]:
+            problems.append("you warned about an obstacle, but nothing is flagged as one")
+        if g["missed_caution"]:
+            problems.append("you didn't warn about the flagged obstacle by name")
         msgs += [{"role": "assistant", "content": text},
                  {"role": "user", "content": "Rewrite it: " + " and ".join(problems) + ". Follow the rules strictly."}]
         text2, meta2 = chat(msgs, provider)
-        g2 = grounding.check(text2, labels, scene.get("depth_is_metric", False), _not_claims(scene))
+        g2 = (grounding.check(text2, labels, scene.get("depth_is_metric", False), _not_claims(scene))
+              | check_caution(text2, scene))
         meta["latency_s"] = round(meta["latency_s"] + meta2["latency_s"], 3)
         meta["first_draft"] = text
         meta["first_grounding"] = g

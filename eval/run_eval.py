@@ -154,7 +154,8 @@ def main():
         desc_rows.append({"chair_i_det": g_det["chair_i"], "chair_s_det": g_det["chair_s"], "coverage": g_det["coverage"],
                           "chair_i_gt": g_gt["chair_i"], "chair_s_gt": g_gt["chair_s"], "metres": g_det["invented_distance"],
                           "words": len(d["text"].split()), "repaired": d.get("repaired", False), "error": err,
-                          "tokens": d["meta"].get("prompt_tokens"), "latency": d["meta"].get("latency_s")})
+                          "tokens": d["meta"].get("prompt_tokens"),
+                          "false_caution": g_det.get("false_caution"), "missed_caution": g_det.get("missed_caution"), "latency": d["meta"].get("latency_s")})
         v = None
         if a.vlm:
             time.sleep(a.sleep)
@@ -212,7 +213,7 @@ def main():
         "depth": {"spearman_vs_compare": M.summarise(depth_sp), "pairwise_order_agreement_vs_compare": M.summarise(depth_pair),
                   "spearman_nearness_vs_box_bottom": M.summarise(persp_sp), "distance_bands": dict(bands)},
         "description": {k: agg(llm_rows, k) for k in ("chair_i_det", "chair_s_det", "coverage", "chair_i_gt", "chair_s_gt",
-                                                       "metres", "words", "repaired", "tokens", "latency")},
+                                                       "metres", "words", "repaired", "tokens", "false_caution", "missed_caution", "latency")},
         "description_errors": sum(1 for r in desc_rows if r["error"]),
         "vlm": {k: agg(vlm_rows, k) for k in ("chair_i_gt", "chair_s_gt", "coverage_gt", "coverage", "metres", "words", "latency")} if vlm_rows else None,
         "vlm_errors": (len(recs) - len(vlm_rows)) if a.vlm else None,

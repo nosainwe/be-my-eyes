@@ -227,6 +227,33 @@ python -m eval.llm_comparison results/coco50_groq results/coco50_local
 
 The free tier allows 100 requests a day per model, so 50 photos is what fits in one day with room for rewrites.
 
+### Fixing the false warnings
+
+My first prompt had one general rule: if an object is flagged, start with "Caution". My code already knows whether
+anything is flagged, so now it tells the model which case the photo is in and lists the obstacles by name. The
+guardrail checks the warning too, and sends the text back once if it's false or missing. I reran the same 50 photos
+with the same scene data:
+
+| metric | before | after |
+|---|---|---|
+| false warning, 26 photos with nothing flagged ↓ | 15 | 0 |
+| nearest obstacle named with a warning, 24 photos ↑ | 24 | 24 |
+| descriptions using clock directions ↑ | 36 | 43 |
+| coverage of detected object types ↑ | 0.90 | 0.95 |
+| CHAIR-i vs ground truth ↓ | 0.048 | 0.061 |
+| seconds per description | 0.59 | 0.72 |
+
+CHAIR-i went up by 0.012 (95 % interval -0.002 to 0.030). The new text names more of the detected objects, so it
+repeats more of the detector's mistakes, and it isn't proof that the model invents more. Some sentences came out
+choppier ("dining table close ahead"), and in 2 of the 17 photos where the nearest obstacle is very close, the warning
+says only "close". These are also the photos where I found the fault, so I still need to confirm the fix on photos it
+hasn't seen. The warning is only as good as my hazard rule: a detector miss still means silence.
+
+```bash
+DET_CONF=0.35 GROQ_FALLBACKS= LLM_WAIT_429=1 python -m eval.run_eval --provider groq --sleep 2 --limit 50 --depth-compare "" --out coco50_groq_caution
+python -m eval.llm_comparison results/coco50_groq results/coco50_groq_caution
+```
+
 ## Latency (CPU, seconds per photo, after a warm-up photo)
 
 | stage | mean | p50 | p95 |
@@ -237,7 +264,7 @@ The free tier allows 100 requests a day per model, so 50 photos is what fits in 
 | OCR | 0.16 | 0.15 | 0.25 |
 | **perception total** | **≈ 0.87** | | **≈ 1.3** |
 
-Depth eats about 65 % of the time. An LLM call adds 0.59 s on average on Groq, or 2 to 10 s with a local 3B model on
+Depth eats about 65 % of the time. An LLM call adds roughly 0.6 to 0.7 s on Groq, or 2 to 10 s with a local 3B model on
 a CPU. On a GPU the perception side would drop under 0.1 s.
 
 ## What went wrong (from `gallery.html`)

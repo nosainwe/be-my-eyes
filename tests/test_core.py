@@ -93,6 +93,27 @@ def test_groq_retired_model_and_reasoning_room(monkeypatch):
     assert sent[0]["reasoning_effort"] == "low" and sent[0]["max_tokens"] == 1300
 
 
+def test_caution_follows_my_hazard_rule(monkeypatch):
+    """A hot dog is not an obstacle. The guardrail must send a false warning back, and a missing one too."""
+    from app import describe as D
+
+    def scene(label, flagged):
+        o = {"label": label, "direction": "12 o'clock", "distance": "close"}
+        return {"objects_near_to_far": [o | {"possible_obstacle": True} if flagged else o]}
+
+    assert D.check_caution("Caution: a hot dog is close.", scene("hot dog", False))["false_caution"]
+    assert D.check_caution("A chair is close.", scene("chair", True))["missed_caution"]
+    assert not any(D.check_caution("Caution: a chair is close.", scene("chair", True)).values())
+    assert "chair (close, 12 o'clock)" in D._obstacle_rule(scene("chair", True))
+
+    drafts = ["Caution: a hot dog is close.", "A hot dog is close."]
+    asked = []
+    monkeypatch.setattr(D, "chat", lambda msgs, provider: (asked.append(msgs[-1]["content"]) or drafts[len(asked) - 1],
+                                                           {"latency_s": 0.1}))
+    out = D.describe(scene("hot dog", False), "groq")
+    assert out["repaired"] and out["text"] == "A hot dog is close." and "nothing is flagged" in asked[1]
+
+
 def test_hazard_vocabulary_and_only():
     """Stairs from my hazard detector are checked like COCO objects, but a COCO ground-truth check ignores them."""
     from app import grounding as G

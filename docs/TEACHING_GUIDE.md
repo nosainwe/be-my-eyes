@@ -203,7 +203,8 @@ mode (`template`) shows the difference, and it's also my offline fallback.
 **Which model.** On free tiers: GPT-OSS 120B on Groq (very fast hardware, 100 requests a day), Gemini 2.5
 Flash, the `:free` models on OpenRouter, or Llama 3.2 3B running locally in Ollama. Rewriting structured data is an
 easy job, so a small local model copes. On the same 50 photos the 120B model used clock directions where the 1.5B
-model said "behind you", but it also said "Caution" about harmless things in 15 of 26 photos (see
+model said "behind you", but it also said "Caution" about harmless things in 15 of 26 photos. Telling it
+in each prompt whether anything is flagged brought that to 0 and kept the warning in all 24 photos that need one (see
 [RESULTS.md](RESULTS.md)). Groq shut down my first models, Llama 3.3 70B among them, for free accounts in summer 2026.
 That's a real risk of building on someone else's API, and it's why the rules mode and the local option exist.
 

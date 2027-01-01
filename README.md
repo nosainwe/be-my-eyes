@@ -5,7 +5,7 @@ Two vision models joined by geometry. A language model that may only repeat what
 
 Université Paris-Est Créteil (UPEC) · AI and Innovation Workshop
 
-[`Project page`](https://nosainwe.github.io/be-my-eyes/) | [`Notebook`](notebooks/be_my_eyes_walkthrough.ipynb) | [`Results`](docs/RESULTS.md) | [`Teaching guide`](docs/TEACHING_GUIDE.md) | [`BibTeX`](#citation)
+[`Project page`](https://nosainwe.github.io/be-my-eyes/) | [`Notebook`](https://nosainwe.github.io/be-my-eyes/walkthrough.html) | [`Results`](docs/RESULTS.md) | [`Teaching guide`](docs/TEACHING_GUIDE.md) | [`BibTeX`](#citation)
 
 **Be My Eyes: Grounded Scene Descriptions for Blind and Low-Vision Users from a Single Photo**<br>
 *Nosa Peter Inwe*, AI and Innovation Workshop, UPEC, 2026
@@ -119,7 +119,10 @@ print(out["timings"])              # seconds per stage
 ```
 
 The teaching notebook, [notebooks/be_my_eyes_walkthrough.ipynb](notebooks/be_my_eyes_walkthrough.ipynb), runs every
-stage on real photos and draws what each one produces. Its first cell downloads the photos it needs.
+stage on real photos and draws what each one produces. Its first cell downloads the photos it needs. To read it
+without running anything, open the [web version](https://nosainwe.github.io/be-my-eyes/walkthrough.html). After I change
+the notebook, I export it again with
+`jupyter nbconvert --to html --output-dir docs --output walkthrough notebooks/be_my_eyes_walkthrough.ipynb`.
 
 ### Evaluation
 

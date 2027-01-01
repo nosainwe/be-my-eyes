@@ -7816,7 +7816,7 @@ jupyter<span class="w"> </span>notebook<span class="w"> </span>notebooks/be_my_e
 <span class="c1"># and 50 NYU Depth v2 photos with measured depth in metres.</span>
 </pre></div>
 <p>The models download themselves the first time (about 400 MB). Without a Groq key I use my rules mode and the stored
-results of the free local language models. With <code>GROQ_API_KEY</code> set, section 9 calls Llama 3.3 70B live.</p>
+results of the free local language models. With <code>GROQ_API_KEY</code> set, section 9 calls GPT-OSS 120B live.</p>
 <table>
 <thead>
 <tr>
@@ -9798,7 +9798,7 @@ Hard rules:
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Temperature 0.2 keeps it close to the facts. Groq runs Llama 3.3 70B for free, with a rate limit per model. When one
+<p>Temperature 0.2 keeps it close to the facts. Groq runs GPT-OSS 120B for free, with a rate limit per model. When one
 model hits its limit (HTTP 429), my code moves to the next model in a chain
 instead of failing:</p>
 </div>
@@ -9829,9 +9829,9 @@ instead of failing:</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>main model: llama-3.3-70b-versatile
-fallbacks, in order: openai/gpt-oss-20b,qwen/qwen3-32b,llama-3.1-8b-instant
-vision model (for the comparison in section 10): meta-llama/llama-4-scout-17b-16e-instruct
+<pre>main model: openai/gpt-oss-120b
+fallbacks, in order: openai/gpt-oss-20b,qwen/qwen3.8-27b
+vision model (for the comparison in section 10): qwen/qwen3.8-27b
 
 Other providers I support: gemini, openrouter, local, ollama + 'template' (no LLM at all)
 </pre>
@@ -10174,8 +10174,9 @@ second.</p>
 objects and has no idea of position or distance beyond vague words. The grounded side can only
 be as good as YOLO: its remaining errors are the detector's, not the language model's. Small local models are also
 weak at <em>following</em> my rules (the 1.5B model sometimes drops the clock format or adds actions), which object-level
-CHAIR doesn't catch. That's the case for a 70B model on Groq in the real app. The same
-command with <code>--provider groq</code> puts Llama 3.3 70B against Llama 4 Scout looking at the photo.</p>
+CHAIR doesn't catch. That's the case for a 120B model on Groq in the real app. The same
+command with <code>--provider groq</code> puts GPT-OSS 120B against Qwen 3.8 27B looking at the photo. Those results, and the
+scoring errors I found by eye, are in <code>docs/RESULTS.md</code>.</p>
 </div>
 </div>
 </div>
@@ -11319,8 +11320,8 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 <tr>
 <td>language model</td>
 <td>Groq free tier with my fallback chain; rules mode offline</td>
-<td>Groq paid, Llama 3.3 70B</td>
-<td>about $0.59 per M input and $0.79 per M output tokens: roughly $0.42 per 1,000 descriptions</td>
+<td>Groq paid, GPT-OSS 120B</td>
+<td>about $0.33 per M input and $0.71 per M output tokens (December 2026): roughly $0.38 per 1,000 descriptions</td>
 </tr>
 <tr>
 <td>language model, fully local</td>
